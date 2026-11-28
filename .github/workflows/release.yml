@@ -10,7 +10,7 @@ on:
   push:
     tags:
       - "v*"
-      - "id7_cockpit_plus@*"
+      - "id7_cockpit_plus_fork@*"
 
 permissions:
   contents: write
@@ -35,7 +35,7 @@ jobs:
       - name: Determine release version, tag & pinned upstream SHAs
         id: meta
         run: |
-          VER=$(node -e "console.log(require('./apps/id7_cockpit_plus/app.json').version)")
+          VER=$(node -e "console.log(require('./apps/id7_cockpit_plus_fork/app.json').version)")
           IDRIVE_SHA=$(node -e "console.log(require('./native/fullview-patch.js').UPSTREAM_PINS.idriveAppsCommit)")
           MGU_STORE_SHA=$(node -e "console.log(require('./native/fullview-patch.js').UPSTREAM_PINS.mguStoreCommit)")
           INPUT_TAG="${{ github.event.inputs.tag }}"
@@ -56,12 +56,12 @@ jobs:
         run: |
           node -e "
             const fs = require('fs');
-            const p = 'apps/id7_cockpit_plus/app.json';
+            const p = 'apps/id7_cockpit_plus_fork/app.json';
             const j = JSON.parse(fs.readFileSync(p, 'utf8'));
             j.repoLink = 'github.com/${{ github.repository }}';
             fs.writeFileSync(p, JSON.stringify(j, null, 2) + '\n');
           "
-          python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --app-root . --stub-sdk id7_cockpit_plus
+          python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --app-root . --stub-sdk id7_cockpit_plus_fork
 
       - name: Run full local verification suite
         env:
@@ -136,7 +136,7 @@ jobs:
           ASSETS=(dist/*.tgz dist/*.png dist/mgu-store.json dist/catalog.json)
           CR_VER=$(node -e "console.log(require('./native/fullview-patch.js').UPSTREAM_PINS.clusterRenderVersion)")
           WOC_VER=$(node -e "console.log(require('./native/fullview-patch.js').UPSTREAM_PINS.wazeOnClusterVersion)")
-          NOTES="Cockpit+ v${VER} full open-source FullView 1632x720 suite for BMW iDrive 7 (cluster-render ${CR_VER} + waze-on-cluster ${WOC_VER} + robertn_waze_cluster 0.6.17 + mgu-render 0.6.26 + cockpit-fullview 1.0.0 + id7_cockpit_plus ${VER}). Zero paid components required."
+          NOTES="Cockpit+ v${VER} full open-source FullView 1632x720 suite for BMW iDrive 7 (cluster-render ${CR_VER} + waze-on-cluster ${WOC_VER} + robertn_waze_cluster 0.6.17 + mgu-render 0.6.26 + cockpit-fullview-fork 1.0.0 + id7_cockpit_plus_fork ${VER}). Zero paid components required."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else

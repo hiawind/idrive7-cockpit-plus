@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build Cockpit+ release packages (`cockpit-fullview` + `id7_cockpit_plus`),
+ * Build Cockpit+ release packages (`cockpit-fullview-fork` + `id7_cockpit_plus_fork`),
  * optionally merge upstream-built native MGU components (`cluster-render`,
  * `waze-on-cluster`, `robertn_waze_cluster`, `mgu-render`) from an upstream
  * catalog JSON (`--extra-catalog <path>`), and emit unified MGU Store Schema 2
@@ -18,7 +18,7 @@ const zlib = require('zlib');
 const childProcess = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const APP_DIR = path.join(ROOT, 'apps', 'id7_cockpit_plus');
+const APP_DIR = path.join(ROOT, 'apps', 'id7_cockpit_plus_fork');
 const TOOL_DIR = path.join(ROOT, 'tools', 'cockpit-fullview');
 const BUILD_PY = path.join(ROOT, 'vendor', 'cauliflowermossgrape-idrive7-apps', 'kit', 'tools', 'build.py');
 const DIST_DIR = path.join(ROOT, 'dist');
@@ -273,7 +273,7 @@ function main() {
   }
   const appVerified = verifyPackage(appStageDir, appTgzPath, appManifest);
 
-  // 2. Build cockpit-fullview companion root tool tarball
+  // 2. Build cockpit-fullview-fork companion root tool tarball
   const rawTool = JSON.parse(fs.readFileSync(path.join(TOOL_DIR, 'component.json'), 'utf8'));
   const toolTgzName = `${rawTool.id}@${rawTool.version}.tgz`;
   const toolTgzPath = path.join(DIST_DIR, toolTgzName);

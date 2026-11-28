@@ -13,7 +13,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
-const APP_DIR = path.join(ROOT, 'apps', 'id7_cockpit_plus');
+const APP_DIR = path.join(ROOT, 'apps', 'id7_cockpit_plus_fork');
 const VENDOR = path.join(ROOT, 'vendor', 'cauliflowermossgrape-idrive7-apps');
 const KIT_RT = path.join(VENDOR, 'kit', 'runtime');
 const VENDOR_FILES = {
@@ -823,12 +823,12 @@ function inBox(x, y, box) {
 
     /* 11. End-to-End Built App Runtime in hu-stub.js (3-Tab Native Settings + Widget Checkboxes + DIAG) */
     await test('End-to-end built app runtime in hu-stub.js (3-tab General/Cluster/HUD + DIAG screen)', async () => {
-        const stageDir = path.join(ROOT, 'dist', 'id7_cockpit_plus');
+        const stageDir = path.join(ROOT, 'dist', 'id7_cockpit_plus_fork');
         if (!fs.existsSync(path.join(stageDir, 'source', 'package.json'))) {
             if (process.env.CI || process.env.REQUIRE_DIST === '1') {
-                throw new Error('Missing built bundle dist/id7_cockpit_plus (run build.py --stub-sdk id7_cockpit_plus first)');
+                throw new Error('Missing built bundle dist/id7_cockpit_plus_fork (run build.py --stub-sdk id7_cockpit_plus_fork first)');
             }
-            console.log('  SKIP built RHMI/hu-stub runtime verification (dist/id7_cockpit_plus not built locally without Python 3)');
+            console.log('  SKIP built RHMI/hu-stub runtime verification (dist/id7_cockpit_plus_fork not built locally without Python 3)');
             return;
         }
         const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cockpit-plus-hu-'));
@@ -1084,7 +1084,7 @@ function inBox(x, y, box) {
             });
 
             // Also audit the built source/manifest.json (with ${userId} -> 12252) exactly as MainApp's generateSomeipInterfaces does
-            const builtManPath = path.join(ROOT, 'dist', 'id7_cockpit_plus', 'source', 'manifest.json');
+            const builtManPath = path.join(ROOT, 'dist', 'id7_cockpit_plus_fork', 'source', 'manifest.json');
             if (fs.existsSync(builtManPath)) {
                 const rawMan = fs.readFileSync(builtManPath, 'utf8').split('${userId}').join('12252');
                 const builtMan = JSON.parse(rawMan);
@@ -1995,12 +1995,12 @@ function inBox(x, y, box) {
 
     /* 18. BMW MainApp & MGU Store OAP Package Manifest + JS Entry Validation */
     await test('OAP package manifest, RHMI XML/JSON parity, and JS entry validation (MainApp installer rules)', () => {
-        const srcDir = path.join(ROOT, 'dist', 'id7_cockpit_plus', 'source');
+        const srcDir = path.join(ROOT, 'dist', 'id7_cockpit_plus_fork', 'source');
         if (!fs.existsSync(srcDir)) {
             if (process.env.CI || process.env.REQUIRE_DIST === '1') {
-                throw new Error('dist/id7_cockpit_plus/source must exist (run build.py --stub-sdk id7_cockpit_plus first)');
+                throw new Error('dist/id7_cockpit_plus_fork/source must exist (run build.py --stub-sdk id7_cockpit_plus_fork first)');
             }
-            console.log('  SKIP built OAP package manifest validation (dist/id7_cockpit_plus not built locally without Python 3)');
+            console.log('  SKIP built OAP package manifest validation (dist/id7_cockpit_plus_fork not built locally without Python 3)');
             return;
         }
 
@@ -2008,7 +2008,7 @@ function inBox(x, y, box) {
         const pkg = JSON.parse(fs.readFileSync(path.join(srcDir, 'package.json'), 'utf8'));
 
         // MainApp package.json manifest schema & JS entry point requirements
-        assert.strictEqual(pkg.name, 'id7_cockpit_plus');
+        assert.strictEqual(pkg.name, 'id7_cockpit_plus_fork');
         assert.strictEqual(pkg.version, appSpec.version);
         assert(/^\d+\.\d+\.\d+$/.test(pkg.version), 'package.json version must be strict x.y.z semver');
         assert.strictEqual(pkg.main, 'javascript/app.js', 'package.json MUST declare main: "javascript/app.js" for MainApp');
@@ -2017,7 +2017,7 @@ function inBox(x, y, box) {
         assert(typeof pkg.author === 'string' && pkg.author.length > 0, 'package.json must carry string author');
         assert(typeof pkg.license === 'string' && pkg.license.length > 0, 'package.json must carry string license');
         assert(pkg.engines && typeof pkg.engines.node === 'string', 'package.json must carry engines.node');
-        assert.strictEqual(pkg.mguAppStartType, 'autostart', 'id7_cockpit_plus must declare mguAppStartType: "autostart"');
+        assert.strictEqual(pkg.mguAppStartType, 'autostart', 'id7_cockpit_plus_fork must declare mguAppStartType: "autostart"');
         assert.deepStrictEqual(pkg.mguHmi, ['ID7']);
 
         const oap = pkg.oapAppSettings;
@@ -3284,12 +3284,12 @@ function inBox(x, y, box) {
     /* 29. Cockpit+ Manifest, Genuine WOC Icon, and MGU Store Repo Integrity */
     await test('Cockpit+ app.json, mgu-repo.json, package.json, icon.png & build_catalog.js offline validation', () => {
         const appSpec = JSON.parse(fs.readFileSync(path.join(APP_DIR, 'app.json'), 'utf8'));
-        assert.strictEqual(appSpec.id, 'id7_cockpit_plus');
+        assert.strictEqual(appSpec.id, 'id7_cockpit_plus_fork');
         assert.strictEqual(appSpec.title, 'Cockpit+');
         assert.strictEqual(appSpec.loggingId, 'OA7C');
         assert.strictEqual(appSpec.requires && appSpec.requires['cluster-render'], '2.9.6');
         assert.strictEqual(appSpec.requires && appSpec.requires['waze-on-cluster'], '2.9.2');
-        assert.strictEqual(appSpec.requires && appSpec.requires['cockpit-fullview'], '1.0.0');
+        assert.strictEqual(appSpec.requires && appSpec.requires['cockpit-fullview-fork'], '1.0.0');
         assert(!appSpec.npmFiles, 'jpeg_decoder.js must be bundled directly without npmFiles');
         assert(fs.existsSync(path.join(APP_DIR, 'jpeg_decoder.js')));
 
@@ -3299,8 +3299,8 @@ function inBox(x, y, box) {
         const mguRepo = JSON.parse(fs.readFileSync(path.join(ROOT, 'mgu-repo.json'), 'utf8'));
         assert.strictEqual(mguRepo.schema, 1);
         assert(Array.isArray(mguRepo.components) && mguRepo.components.length === 2);
-        const repoTool = mguRepo.components.find((c) => c.id === 'cockpit-fullview');
-        const repoApp = mguRepo.components.find((c) => c.id === 'id7_cockpit_plus');
+        const repoTool = mguRepo.components.find((c) => c.id === 'cockpit-fullview-fork');
+        const repoApp = mguRepo.components.find((c) => c.id === 'id7_cockpit_plus_fork');
         assert(repoTool && repoTool.kind === 'tool' && fs.existsSync(path.join(ROOT, repoTool.path, 'component.json')));
         assert(repoApp && repoApp.version === appSpec.version);
         assert(fs.existsSync(path.join(ROOT, repoApp.icon)));

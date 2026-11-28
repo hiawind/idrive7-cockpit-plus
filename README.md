@@ -1,6 +1,6 @@
-<img src="apps/id7_cockpit_plus/icon.png" width="76" align="right" alt="Cockpit+">
+<img src="apps/id7_cockpit_plus_fork/icon.png" width="76" align="right" alt="Cockpit+">
 
-# Cockpit+ for BMW iDrive 7 (`id7_cockpit_plus`)
+# Cockpit+ for BMW iDrive 7 (`id7_cockpit_plus_fork`)
 
 **BMW iDrive 7 (MGU / KOMBI4 液晶仪表 + HUD 抬头显示) 全屏导航与数字驾驶舱套件**  
 [简体中文](#简体中文) | [English](#english)
@@ -48,7 +48,7 @@
 | **`robertn_waze_cluster`** | 应用 | `0.6.17` | *Maps on cluster* 车机控制界面（已适配识别 `1632x720` 全屏补丁状态） |
 | **`mgu-render`** | 工具 *（可选）* | `0.6.26` | OpenGL ES 2 GPU 渲染守护进程（源自 `robertnisipeanu/mgu-store`） |
 | **`cockpit-fullview`** | 工具 | `1.0.0` | 自动可逆修复旧版 `cluster-render.local.conf` 槽位冲突并禁用重叠原生 C++ 浮窗 |
-| **`id7_cockpit_plus`** | 应用 | `0.9.15` | **Cockpit+ 主程序**：三模式地图切换（全屏融合 / `0x203` 对称居中 / 纯原厂 `0x100`+`0x200`）、昼夜无暗斑平滑 `340/100/7` 眉线过渡、自定义 `28..160px` 渐变宽度、丝滑 BC 切换、公制车内温度避让、5AU 顶置转向卡、ETA 与 HUD 控件 |
+| **`id7_cockpit_plus_fork`** | 应用 | `0.9.15` | **Cockpit+ 主程序**：三模式地图切换（全屏融合 / `0x203` 对称居中 / 纯原厂 `0x100`+`0x200`）、昼夜无暗斑平滑 `340/100/7` 眉线过渡、自定义 `28..160px` 渐变宽度、丝滑 BC 切换、公制车内温度避让、5AU 顶置转向卡、ETA 与 HUD 控件 |
 
 ### 通过 MGU Store 安装（Releases 源）
 
@@ -57,7 +57,7 @@
    ```text
    Hyperionism/idrive7-cockpit-plus
    ```
-3. 刷新后安装 **`Cockpit+ 驾驶舱增强`（`id7_cockpit_plus`）**，商店会自动按依赖安装 `cluster-render`、`waze-on-cluster` 与 `cockpit-fullview`。
+3. 刷新后安装 **`Cockpit+ 驾驶舱增强`（`id7_cockpit_plus_fork`）**，商店会自动按依赖安装 `cluster-render`、`waze-on-cluster` 与 `cockpit-fullview`。
 4. 再安装 **`Maps on cluster`（`robertn_waze_cluster`）** 以管理 CarPlay / Android Auto 投屏补丁。
 5. 长按中控音量旋钮约 30 秒重启一次 iDrive 即可生效。
 
@@ -69,7 +69,7 @@
 
 ```sh
 # 1. 使用 stub-SDK 构建简体中文安装包
-python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --app-root . --language zh-CN --stub-sdk id7_cockpit_plus
+python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --app-root . --language zh-CN --stub-sdk id7_cockpit_plus_fork
 
 # 2. 运行全部单元测试（核心 30 项 + 伴侣工具/中文包/Schema 2 目录 9 项）
 REQUIRE_DIST=1 node test/run_tests.js
@@ -116,7 +116,7 @@ npm run bench
 | **`robertn_waze_cluster`** | App | `0.6.17` | *Maps on Cluster* iDrive UI (updated to recognize `1632x720` FullView patching) |
 | **`mgu-render`** | Tool *(optional)* | `0.6.26` | 60 fps OpenGL ES 2 GPU renderer daemon (from `robertnisipeanu/mgu-store`) |
 | **`cockpit-fullview`** | Tool | `1.0.0` | Reversibly repairs conflicting `cluster-render.local.conf` overrides and disables overlapping native C++ pods |
-| **`id7_cockpit_plus`** | App | `0.9.15` | **Cockpit+**: 3 map modes (FullView w/ monotonic `340/100/7` brow transition, symmetric `0x203` Center Small Map, Pure Stock `0x100+0x200`), custom `28..160px` fade, smooth BC cycling, 5AU turn card, ETA pill, HUD nav & Position Studio |
+| **`id7_cockpit_plus_fork`** | App | `0.9.15` | **Cockpit+**: 3 map modes (FullView w/ monotonic `340/100/7` brow transition, symmetric `0x203` Center Small Map, Pure Stock `0x100+0x200`), custom `28..160px` fade, smooth BC cycling, 5AU turn card, ETA pill, HUD nav & Position Studio |
 
 ### Install via MGU Store (Releases Feed)
 
@@ -125,13 +125,13 @@ npm run bench
    ```text
    Hyperionism/idrive7-cockpit-plus
    ```
-3. Install **`Cockpit+` (`id7_cockpit_plus`)** (auto-resolves `cluster-render`, `waze-on-cluster`, and `cockpit-fullview`) and **`Maps on cluster` (`robertn_waze_cluster`)**.
+3. Install **`Cockpit+` (`id7_cockpit_plus_fork`)** (auto-resolves `cluster-render`, `waze-on-cluster`, and `cockpit-fullview`) and **`Maps on cluster` (`robertn_waze_cluster`)**.
 4. Reboot iDrive once (hold the volume knob for ~30 seconds).
 
 ### Local Build & Test
 
 ```sh
-python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --app-root . --language zh-CN --stub-sdk id7_cockpit_plus
+python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --app-root . --language zh-CN --stub-sdk id7_cockpit_plus_fork
 REQUIRE_DIST=1 node test/run_tests.js
 node test/fullview_companion_test.js
 npm run bench
@@ -142,6 +142,6 @@ npm run bench
 ## Credits & License
 
 - Built upon [`chyiz/idrive7-cluster-plus`](https://github.com/chyiz/idrive7-cluster-plus), [`cauliflowermossgrape/idrive7-apps`](https://github.com/cauliflowermossgrape/idrive7-apps), [`robertnisipeanu/idrive-apps`](https://github.com/robertnisipeanu/idrive-apps), and [`robertnisipeanu/mgu-store`](https://github.com/robertnisipeanu/mgu-store).
-- `id7_cockpit_plus`, `waze-on-cluster`, `robertn_waze_cluster`: **GPL-3.0-only / GPL-3.0-or-later**
+- `id7_cockpit_plus_fork`, `waze-on-cluster`, `robertn_waze_cluster`: **GPL-3.0-only / GPL-3.0-or-later**
 - `cluster-render` client/protocol/kit: **MPL-2.0**; service: **GPL-3.0-or-later**
 - `mgu-render`: **GPL-3.0 / MIT**

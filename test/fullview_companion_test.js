@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Unit & integration tests for cockpit-fullview companion tool,
+ * Unit & integration tests for cockpit-fullview-fork companion tool,
  * Schema 2 catalog.json output, and dual-package MGU Store tarballs.
  */
 'use strict';
@@ -137,10 +137,10 @@ function testActivateNoOpWhenWazeAbsent() {
 }
 
 function testAppRequiresAndSchema2Catalog() {
-  const appJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps', 'id7_cockpit_plus', 'app.json'), 'utf8'));
+  const appJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps', 'id7_cockpit_plus_fork', 'app.json'), 'utf8'));
   assert.strictEqual(appJson.requires['cluster-render'], '2.9.6');
   assert.strictEqual(appJson.requires['waze-on-cluster'], '2.9.2');
-  assert.strictEqual(appJson.requires['cockpit-fullview'], '1.0.0');
+  assert.strictEqual(appJson.requires['cockpit-fullview-fork'], '1.0.0');
 
   const dryRes = childProcess.execFileSync(
     process.execPath,
@@ -154,23 +154,23 @@ function testAppRequiresAndSchema2Catalog() {
   assert.ok(Array.isArray(catalog.components), 'Schema 2 catalog components must be an array');
   assert.strictEqual(catalog.components.length, 2);
 
-  const toolEntry = catalog.components.find((c) => c.id === 'cockpit-fullview');
-  const appEntry = catalog.components.find((c) => c.id === 'id7_cockpit_plus');
+  const toolEntry = catalog.components.find((c) => c.id === 'cockpit-fullview-fork');
+  const appEntry = catalog.components.find((c) => c.id === 'id7_cockpit_plus_fork');
   assert.ok(toolEntry && toolEntry.kind === 'tool' && toolEntry.artifact && toolEntry.artifact.sha256);
   assert.ok(appEntry && appEntry.kind === 'app' && appEntry.artifact && appEntry.artifact.sha256);
   assert.ok(toolEntry.texts && toolEntry.texts['zh-CN'] && toolEntry.texts['zh-CN'].title, 'tool catalog entry must include zh-CN texts');
   assert.ok(appEntry.texts && appEntry.texts['zh-CN'] && appEntry.texts['zh-CN'].title, 'app catalog entry must include zh-CN texts');
-  assert.strictEqual(appEntry.requires['cockpit-fullview'], toolEntry.version);
+  assert.strictEqual(appEntry.requires['cockpit-fullview-fork'], toolEntry.version);
 
   const toolTgz = path.join(ROOT, 'dist', toolEntry.artifact.name);
   const verifiedTool = verifyToolPackage(toolTgz);
-  assert.strictEqual(verifiedTool.id, 'cockpit-fullview');
+  assert.strictEqual(verifiedTool.id, 'cockpit-fullview-fork');
   const entries = readTarEntries(toolTgz);
   assert.ok(entries.has('component.json'));
   assert.ok(entries.has('files/cockpit_fullview.js'));
 
   const mguStoreMeta = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'mgu-store.json'), 'utf8'));
-  assert.ok(mguStoreMeta.apps && mguStoreMeta.apps.id7_cockpit_plus);
+  assert.ok(mguStoreMeta.apps && mguStoreMeta.apps.id7_cockpit_plus_fork);
 }
 
 function testFullviewUpstreamPatcherAndExtraCatalog() {
@@ -367,7 +367,7 @@ function testFullviewUpstreamPatcherAndExtraCatalog() {
 }
 
 function testOverlayRendererFullviewMapHost() {
-  const builtJsDir = path.join(ROOT, 'dist', 'id7_cockpit_plus', 'source', 'javascript');
+  const builtJsDir = path.join(ROOT, 'dist', 'id7_cockpit_plus_fork', 'source', 'javascript');
   assert.ok(fs.existsSync(path.join(builtJsDir, 'overlay_renderer.js')), 'run build.py --stub-sdk before fullview_companion_test.js');
   const { OverlayRenderer } = require(path.join(builtJsDir, 'overlay_renderer.js'));
   const { resolveUnits, decodeCarUnits } = require(path.join(builtJsDir, 'units.js'));
@@ -475,7 +475,7 @@ function testOverlayRendererFullviewMapHost() {
 }
 
 function testClusterWidgetPlateToggles() {
-  const builtJsDir = path.join(ROOT, 'dist', 'id7_cockpit_plus', 'source', 'javascript');
+  const builtJsDir = path.join(ROOT, 'dist', 'id7_cockpit_plus_fork', 'source', 'javascript');
   const { OverlayRenderer } = require(path.join(builtJsDir, 'overlay_renderer.js'));
   const { resolveUnits } = require(path.join(builtJsDir, 'units.js'));
 
@@ -553,15 +553,15 @@ function testClusterWidgetPlateToggles() {
 function testSimplifiedChineseLocaleAndPackage() {
   // After testAppRequiresAndSchema2Catalog ran build_catalog.js (default --language zh-CN),
   // inspect the built package tarball & staged files for genuine zh-CN localization.
-  const appSpec = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps', 'id7_cockpit_plus', 'app.json'), 'utf8'));
-  const builtLocalePath = path.join(ROOT, 'dist', 'id7_cockpit_plus', 'source', 'javascript', 'kit', 'locale.json');
+  const appSpec = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps', 'id7_cockpit_plus_fork', 'app.json'), 'utf8'));
+  const builtLocalePath = path.join(ROOT, 'dist', 'id7_cockpit_plus_fork', 'source', 'javascript', 'kit', 'locale.json');
   assert.ok(fs.existsSync(builtLocalePath), 'zh-CN release build must emit kit/locale.json');
   const builtLocale = JSON.parse(fs.readFileSync(builtLocalePath, 'utf8'));
   assert.strictEqual(builtLocale.language, 'zh-CN');
   assert.strictEqual(builtLocale.strings['Full-screen CarPlay map host'], '仪表地图显示模式');
   assert.strictEqual(builtLocale.strings['TIRE PRESSURE & TEMP'], '胎压与胎温');
 
-  const appTgz = path.join(ROOT, 'dist', `id7_cockpit_plus@${appSpec.version}.tgz`);
+  const appTgz = path.join(ROOT, 'dist', `id7_cockpit_plus_fork@${appSpec.version}.tgz`);
   const entries = readTarEntries(appTgz);
   const pkgJson = JSON.parse(entries.get('package/package.json').toString('utf8'));
   assert.strictEqual(pkgJson.version, appSpec.version, 'zh-CN package must preserve clean SemVer');
@@ -592,8 +592,8 @@ function testSimplifiedChineseLocaleAndPackage() {
   // Verify every Chinese translation character in zh-CN.json is covered by baked cjk_gothic.pack
   const { Canvas } = require(path.join(ROOT, 'vendor', 'cauliflowermossgrape-idrive7-apps', 'kit', 'runtime', 'canvas'));
   const fontsMod = require(path.join(ROOT, 'vendor', 'cauliflowermossgrape-idrive7-apps', 'kit', 'runtime', 'fonts'));
-  const { installStockBmwFonts } = require(path.join(ROOT, 'apps', 'id7_cockpit_plus', 'bmw_font'));
-  installStockBmwFonts(fontsMod, { cacheDir: os.tmpdir(), fontDir: path.join(ROOT, 'apps', 'id7_cockpit_plus') });
+  const { installStockBmwFonts } = require(path.join(ROOT, 'apps', 'id7_cockpit_plus_fork', 'bmw_font'));
+  installStockBmwFonts(fontsMod, { cacheDir: os.tmpdir(), fontDir: path.join(ROOT, 'apps', 'id7_cockpit_plus_fork') });
   const cv = new Canvas(400, 100);
   const missing = [];
   for (const val of Object.values(zhDict)) {
@@ -606,7 +606,7 @@ function testSimplifiedChineseLocaleAndPackage() {
   assert.strictEqual(missing.length, 0, 'Missing CJK glyphs in cjk_gothic.pack: ' + missing.join(','));
 
   // Verify HUD road banner preserves Chinese road names instead of stripping via foldAscii
-  const builtJsDir = path.join(ROOT, 'dist', 'id7_cockpit_plus', 'source', 'javascript');
+  const builtJsDir = path.join(ROOT, 'dist', 'id7_cockpit_plus_fork', 'source', 'javascript');
   const { drawHudRoadBanner, cleanDisplayText, ROAD_W, ROAD_H } = require(path.join(builtJsDir, 'hud_nav_renderer.js'));
   assert.strictEqual(cleanDisplayText('进入 非机动车道'), '进入 非机动车道');
   const roadCv = new Canvas(ROAD_W, ROAD_H);

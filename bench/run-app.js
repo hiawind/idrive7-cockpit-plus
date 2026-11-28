@@ -1,6 +1,6 @@
 'use strict';
 /**
- * bench/run-app.js - Child worker launching the staged dist/id7_cockpit_plus bundle
+ * bench/run-app.js - Child worker launching the staged dist/id7_cockpit_plus_fork bundle
  * inside MGU App Kit's hu-stub runtime and streaming telemetry to bench/server.js.
  */
 
@@ -10,7 +10,7 @@ const path = require('path');
 const stageDir = process.argv[2];
 const dataRoot = process.argv[3];
 if (!stageDir || !dataRoot) {
-    console.error('usage: node bench/run-app.js <dist/id7_cockpit_plus> <dataDir>');
+    console.error('usage: node bench/run-app.js <dist/id7_cockpit_plus_fork> <dataDir>');
     process.exit(2);
 }
 
@@ -34,17 +34,17 @@ function formatArgs(args) {
 const benchLogger = {
     info() {
         const s = formatArgs(arguments);
-        console.log('[id7_cockpit_plus] ' + s);
+        console.log('[id7_cockpit_plus_fork] ' + s);
         postToParent({ t: 'log', level: 'info', s });
     },
     warn() {
         const s = formatArgs(arguments);
-        console.warn('[id7_cockpit_plus] WARN ' + s);
+        console.warn('[id7_cockpit_plus_fork] WARN ' + s);
         postToParent({ t: 'log', level: 'warn', s });
     },
     error() {
         const s = formatArgs(arguments);
-        console.warn('[id7_cockpit_plus] ERROR ' + s);
+        console.warn('[id7_cockpit_plus_fork] ERROR ' + s);
         postToParent({ t: 'log', level: 'error', s });
     },
     debug() {},
