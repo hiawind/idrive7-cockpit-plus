@@ -33,7 +33,7 @@
 
 1. 先确认本地 `C:\Users\ASUS\.gemini\antigravity\scratch\idrive7-cockpit-plus` 文件夹中**没有**残留 `dist/` 或 `oap-sdk/` 目录。
 2. Windows 资源管理器确认已开启 **`显示隐藏的项目`**（能看到 `.github`）。
-3. 打开 [`Hyperionism/idrive7-cockpit-plus`](https://github.com/Hyperionism/idrive7-cockpit-plus) -> **`Add file` -> `Upload files`**。
+3. 打开 [`hiawind/idrive7-cockpit-plus`](https://github.com/hiawind/idrive7-cockpit-plus) -> **`Add file` -> `Upload files`**。
 4. 进入本地 `idrive7-cockpit-plus` 目录全选所有项拖入上传框：
    - 文件夹：`.github`、`apps`、`bench`、`docs`、`native`、`release`、`scripts`、`shared`、`test`、`tools`、`vendor`
    - 文件：`.gitignore`、`LICENSE`、`README.md`、`mgu-repo.json`、`package.json`
@@ -52,7 +52,7 @@
 
 ## 五、在车机 MGU Store 一键安装全套组件
 
-1. 车机连上热点 -> 打开 **MGU Store -> Sources -> 添加 Releases 源**：`Hyperionism/idrive7-cockpit-plus`。
+1. 车机连上热点 -> 打开 **MGU Store -> Sources -> 添加 Releases 源**：`hiawind/idrive7-cockpit-plus`。
 2. 直接安装 **`Cockpit+` (`id7_cockpit_plus_fork`)**：MGU Store 会自动按顺序拉取安装 `cluster-render`、`waze-on-cluster`、`cockpit-fullview` 和 `Cockpit+`。
 3. 建议顺便安装同目录里的 **`Maps on cluster` (`robertn_waze_cluster`)**（用于确认/激活 CarPlay & Android Auto 内存补丁与切换 HUD 地图）；如有需要其它 60fps 仪表也可再装 **`mgu-render`**。
 4. 安装完毕后长按音量旋钮 ~30 秒重启一次主机。

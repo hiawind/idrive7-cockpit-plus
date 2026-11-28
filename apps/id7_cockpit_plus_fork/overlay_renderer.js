@@ -195,9 +195,38 @@ function formatDuration(sec) {
 
 /**
  * Inspect /var/opt/cluster-render/cluster-render.conf + cluster-render.local.conf.
+ *
+ * Called from render() (4 Hz, 20 Hz while a lane animation runs), so the parsed result is cached
+ * against the two files' mtime/size: a render tick costs two stat() calls instead of two reads and a
+ * line-by-line parse, and a config edit still shows up on the very next tick.
  */
+const CONF_CACHE = new Map();
+
+function confSignature(dir) {
+    const files = ['cluster-render.conf', 'cluster-render.local.conf'];
+    let sig = '';
+    for (let i = 0; i < files.length; i++) {
+        try {
+            const st = fs.statSync(path.join(dir, files[i]));
+            sig += files[i] + ':' + st.mtimeMs + ':' + st.size + ';';
+        } catch (e) {
+            sig += files[i] + ':missing;';
+        }
+    }
+    return sig;
+}
+
 function inspectClusterSlotConfig(confDir) {
     const dir = confDir || process.env.CLUSTER_RENDER_CONF_DIR || DEFAULT_CONF_DIR;
+    const sig = confSignature(dir);
+    const hit = CONF_CACHE.get(dir);
+    if (hit && hit.sig === sig) return hit.value;
+    const value = inspectClusterSlotConfigUncached(dir);
+    CONF_CACHE.set(dir, { sig: sig, value: value });
+    return value;
+}
+
+function inspectClusterSlotConfigUncached(dir) {
     const files = ['cluster-render.conf', 'cluster-render.local.conf'];
     let panelSlot = null;
     let sceneId = null;
@@ -887,8 +916,10 @@ class OverlayRenderer {
      * Draw all enabled zones offscreen into Canvases and upload changed regions to cluster-render.
      * Safe to invoke headlessly in unit tests (when connect() hasn't been called).
      */
-    render(model, settingsObj, nowMs) {
+    render(model, settingsObj, nowMs, renderOpts) {
         const now = typeof nowMs === 'number' && isFinite(nowMs) ? nowMs : Date.now();
+        // Animation frames (50 ms lane arrow) pass hudOnly: the HUD redraws, the cluster keeps its last uploads.
+        const hudOnly = Boolean(renderOpts && renderOpts.hudOnly);
         const s = settingsObj || {};
         this.slotStatus = inspectClusterSlotConfig(this.confDir);
         const enabled = s.enabled !== false;
@@ -1251,7 +1282,9 @@ class OverlayRenderer {
         };
 
         // 1. CLUSTER PANEL LAYERS (slot 0x203)
-        if (panelAllowed) {
+        if (hudOnly) {
+            // animation frame: HUD only; cluster layers stay as last uploaded
+        } else if (panelAllowed) {
             // 1a. Zone 1: Below Speed Indicator (392..606, 445..529; clear gap under speed & above traffic light sign)
             if (showBelowSpeed) {
                 const bsRect = resolveWidgetRect(layoutState, 'below_speed', BELOW_SPEED_BASE, cx, cy, {

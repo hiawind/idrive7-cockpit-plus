@@ -219,10 +219,10 @@ function createBackgroundRuntime(bg) {
             }
             return { telemetry, units, profile, efficiency, previewAlert, alertPreviewRemSec };
         },
-        tick(nowMs, forceUi) {
+        tick(nowMs, forceUi, hudOnly) {
             const now = typeof nowMs === 'number' ? nowMs : Date.now();
             const model = state.computeModel(now);
-            renderer.render(model, settings.values, now);
+            renderer.render(model, settings.values, now, { hudOnly: Boolean(hudOnly) });
             const animating = Boolean(model.telemetry && model.telemetry.hudNav && model.telemetry.hudNav.laneAnimating);
             syncLaneAnimTimer(animating);
             if (typeof state.onUiTick === 'function') {
@@ -242,7 +242,7 @@ function createBackgroundRuntime(bg) {
     function syncLaneAnimTimer(active) {
         if (active && !laneAnimTimer) {
             laneAnimTimer = setInterval(() => {
-                try { state.tick(Date.now(), false); } catch (e) { log.warn('anim tick: ' + (e.message || e)); }
+                try { state.tick(Date.now(), false, true); } catch (e) { log.warn('anim tick: ' + (e.message || e)); }
             }, 50);
             if (laneAnimTimer && typeof laneAnimTimer.unref === 'function') laneAnimTimer.unref();
         } else if (!active && laneAnimTimer) {

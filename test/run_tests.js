@@ -3310,6 +3310,17 @@ function inBox(x, y, box) {
         assert.strictEqual(pkgJson.name, 'idrive7-cockpit-plus');
         assert.strictEqual(pkgJson.version, appSpec.version);
 
+        // Fork metadata: the README and the setup guide must name THIS fork's source; a stale slug
+        // sends owners to the upstream feed, where cluster-render 2.9.6 does not exist.
+        const repoUrl = (pkgJson.repository && pkgJson.repository.url) || '';
+        const slug = repoUrl.replace(/^.*github\.com[\/:]/, '').replace(/\.git$/, '');
+        assert(slug, 'package.json must name the fork repository');
+        const readmeTxt = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+        const setupTxt = fs.readFileSync(path.join(ROOT, 'docs', 'GITHUB_SETUP_ZH.md'), 'utf8');
+        assert(readmeTxt.indexOf(slug) >= 0, 'README.md must name the fork source ' + slug);
+        assert(setupTxt.indexOf(slug) >= 0, 'docs/GITHUB_SETUP_ZH.md must name the fork source ' + slug);
+        assert(readmeTxt.indexOf('Hyperionism/idrive7-cockpit-plus') < 0, 'README.md must not point at the upstream feed');
+
         // Verify DestinationInfo decoder handles BMW minute/hour & meter formatting safely
         const dInfo = decodeDestinationInfo({
             arrivalTime: { hour: 9, minute: 5 },
