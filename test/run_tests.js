@@ -1706,6 +1706,50 @@ function inBox(x, y, box) {
         assert.strictEqual(mtSig.bcClicks, 1, 'one physical BC press must count once across both Light channels');
         mtSig.stop();
 
+        // Cycle 7: OFF must clear the hidden right_widget layer, so OFF -> Media cannot flash the stale TPMS frame.
+        const rOff = new OverlayRenderer({ allowPanel: true });
+        const offModel = {
+            units: unitsMod.METRIC_PRESET,
+            profile: { vehicleType: 'ice', engineOn: true, mode: 'gas_warm', isEv: false, isCold: false, coldCeilingRpm: null, alert: null },
+            efficiency: { evKmPerKwh: null, fuelLPer100km: 7.0, isDfco: false },
+            telemetry: {
+                speedKmh: 0, rpm: 800, stage: 'P', program: 'D', gear: 0,
+                tpms: {
+                    FL: { pressureBar: 2.4, targetBar: 2.4, tempC: 24 },
+                    FR: { pressureBar: 2.4, targetBar: 2.4, tempC: 24 },
+                    RL: { pressureBar: 2.4, targetBar: 2.4, tempC: 24 },
+                    RR: { pressureBar: 2.4, targetBar: 2.4, tempC: 24 },
+                },
+                media: { active: true, title: 'Track', artist: 'Artist', cover: null, playing: true, page: 'media', bcStep: 0 },
+            },
+        };
+        rOff.render(offModel, { enabled: true, rightWidgetMode: 'tpms' }, 1000);
+        const rwOff = rOff.layers.right_widget;
+        assert(rwOff && rwOff.visible, 'tpms page must show right_widget');
+        let rwInk = 0;
+        for (let i = 3; i < rwOff.cv.d.length; i += 4) if (rwOff.cv.d[i] > 0) rwInk++;
+        assert(rwInk > 0, 'tpms page must paint right_widget');
+        rOff.render(offModel, { enabled: true, rightWidgetMode: 'off' }, 1200);
+        assert.strictEqual(rwOff.visible, false, 'off page must hide right_widget');
+        let rwAlpha = 0;
+        for (let i = 3; i < rwOff.cv.d.length; i += 4) if (rwOff.cv.d[i] !== 0) rwAlpha++;
+        assert.strictEqual(rwAlpha, 0, 'off page must clear the hidden right_widget canvas so it cannot flash stale TPMS');
+
+        // Cycle 8: auto speed overlay is FullView-map-only; with CarPlay disconnected the stock KOMBI4
+        // speed stays visible and the frameless overlay must not overlap it.
+        rOff.render(offModel, { enabled: true, mapHostMode: 'fullview_dials', clusterSpeedOverlay: 'auto' }, 1400);
+        assert(!rOff.layers.speed || !rOff.layers.speed.visible,
+            'auto speed overlay must hide when no CarPlay/AA map is showing');
+        const wazeTmp = path.join(os.tmpdir(), 'waze-speed-' + process.pid + '.json');
+        fs.writeFileSync(wazeTmp, JSON.stringify({ state: 'showing', target: 'map' }));
+        const rSpeed = new OverlayRenderer({ allowPanel: true, wazeStatusPath: wazeTmp });
+        rSpeed.render(offModel, { enabled: true, mapHostMode: 'fullview_dials', clusterSpeedOverlay: 'auto' }, 1000);
+        assert(rSpeed.layers.speed && rSpeed.layers.speed.visible,
+            'auto speed overlay must stay visible over a live CarPlay map');
+        rSpeed.close();
+        fs.unlinkSync(wazeTmp);
+        rOff.close();
+
         mt.stop();
     });
 

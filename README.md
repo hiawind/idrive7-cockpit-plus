@@ -48,7 +48,7 @@
 | **`robertn_waze_cluster`** | 应用 | `0.6.17` | *Maps on cluster* 车机控制界面（已适配识别 `1632x720` 全屏补丁状态） |
 | **`mgu-render`** | 工具 *（可选）* | `0.6.26` | OpenGL ES 2 GPU 渲染守护进程（源自 `robertnisipeanu/mgu-store`） |
 | **`cockpit-fullview`** | 工具 | `1.0.0` | 自动可逆修复旧版 `cluster-render.local.conf` 槽位冲突并禁用重叠原生 C++ 浮窗 |
-| **`id7_cockpit_plus_fork`** | 应用 | `1.0.2` | **Cockpit+ 主程序**：三模式地图切换（全屏融合 / `0x203` 对称居中 / 纯原厂 `0x100`+`0x200`）、昼夜无暗斑平滑 `340/100/7` 眉线过渡、自定义 `28..160px` 渐变宽度、去抖 BC 切换、公制车内温度避让、5AU 顶置转向卡（可选 6 车道引导）、ETA 与 HUD 控件 |
+| **`id7_cockpit_plus_fork`** | 应用 | `1.0.3` | **Cockpit+ 主程序**：三模式地图切换（全屏融合 / `0x203` 对称居中 / 纯原厂 `0x100`+`0x200`）、昼夜无暗斑平滑 `340/100/7` 眉线过渡、自定义 `28..160px` 渐变宽度、去抖 BC 切换、公制车内温度避让、5AU 顶置转向卡（可选 6 车道引导）、ETA 与 HUD 控件 |
 
 ### 通过 MGU Store 安装（Releases 源）
 
@@ -116,7 +116,7 @@ npm run bench
 | **`robertn_waze_cluster`** | App | `0.6.17` | *Maps on Cluster* iDrive UI (updated to recognize `1632x720` FullView patching) |
 | **`mgu-render`** | Tool *(optional)* | `0.6.26` | 60 fps OpenGL ES 2 GPU renderer daemon (from `robertnisipeanu/mgu-store`) |
 | **`cockpit-fullview`** | Tool | `1.0.0` | Reversibly repairs conflicting `cluster-render.local.conf` overrides and disables overlapping native C++ pods |
-| **`id7_cockpit_plus_fork`** | App | `1.0.2` | **Cockpit+**: 3 map modes (FullView w/ monotonic `340/100/7` brow transition, symmetric `0x203` Center Small Map, Pure Stock `0x100+0x200`), custom `28..160px` fade, debounced BC cycling, 5AU turn card with optional 6-lane guidance, ETA pill, HUD nav & Position Studio |
+| **`id7_cockpit_plus_fork`** | App | `1.0.3` | **Cockpit+**: 3 map modes (FullView w/ monotonic `340/100/7` brow transition, symmetric `0x203` Center Small Map, Pure Stock `0x100+0x200`), custom `28..160px` fade, debounced BC cycling, 5AU turn card with optional 6-lane guidance, ETA pill, HUD nav & Position Studio |
 
 ### Install via MGU Store (Releases Feed)
 

@@ -596,17 +596,13 @@ function formatLeadHeadwayParts(lead, units, mode) {
 }
 
 /**
- * Lane rows the cluster turn card may draw: only when the row belongs to the same maneuver.
- * `dtd` is distanceToDestination (never the turn distance); nextIntersection rows without a
- * matching destination distance are rejected, because their lanes can belong to another segment.
+ * Lane rows the cluster turn card may draw. Match the HUD, which draws whatever lane row the
+ * maneuver carries: the earlier dtd-vs-dtd gate could hide valid CarPlay/AMAP rows whose
+ * distanceToDestination semantics differ from BMW's event. DIAG reports Lanes:n/on/off@dtd so a
+ * missing row is distinguishable from a gated/space problem.
  */
 function resolveTurnCardLanes(guide) {
     if (!guide || !guide.lanes || !Array.isArray(guide.lanes.lanes) || !guide.lanes.lanes.length) return null;
-    const gd = (typeof guide.dtd === 'number' && isFinite(guide.dtd)) ? guide.dtd : null;
-    const ld = (typeof guide.lanes.dtd === 'number' && isFinite(guide.lanes.dtd)) ? guide.lanes.dtd : null;
-    const both = gd !== null && ld !== null;
-    if (both && Math.abs(gd - ld) > 350) return null;
-    if (guide.src === 'next_int' && !both) return null;
     return guide.lanes;
 }
 
@@ -1055,7 +1051,11 @@ class OverlayRenderer {
             ? false
             : ((speedMode === false || speedMode === 'off')
                 ? false
-                : ((speedMode === true || speedMode === 'on') ? true : (this.hostModeActive === 'fullview_dials')));
+                : ((speedMode === true || speedMode === 'on')
+                    ? true
+                    // Auto: only over a live CarPlay/AA map. Without the map the stock KOMBI4 speed is
+                    // still visible, and the frameless overlay would overlap it (CarPlay disconnected).
+                    : (this.hostModeActive === 'fullview_dials' && wazeOn)));
         const clusterSpeedEnabled = speedSettingOn && layoutState.widgets.speed.enabled !== false;
         const clusterTurnCardEnabled = s.clusterTurnCard !== false && layoutState.widgets.guidance_turn_card.enabled !== false;
         const clusterEtaEnabled = s.clusterEtaPill !== false && layoutState.widgets.eta_pill.enabled !== false;
@@ -1565,6 +1565,14 @@ class OverlayRenderer {
                 this._setVisible('right_widget', true);
                 this._upload('right_widget');
             } else {
+                // cluster-render keeps a layer's last uploaded image while it is hidden. If the OFF page
+                // only hides the layer, showing the next page (e.g. OFF -> Media) flashes the stale TPMS
+                // frame until the new image arrives. Clear and upload a transparent frame first.
+                const lRwOff = this.layers.right_widget;
+                if (lRwOff) {
+                    lRwOff.cv.clear(COL.clear);
+                    this._upload('right_widget');
+                }
                 this._setVisible('right_widget', false);
             }
         } else {

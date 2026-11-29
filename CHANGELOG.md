@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.3
+
+- **Fix**: the right-wing widget's OFF page now clears and uploads a transparent frame before hiding
+  the `right_widget` layer. cluster-render keeps a hidden layer's last image; showing the next page
+  (OFF -> Media) used to flash the stale TPMS frame for ~100-150 ms until the new image arrived.
+  The OFF page now leaves a transparent layer, so the next page cannot flash the previous TPMS card.
+- **Lane diagnostics**: DIAG → HUD Navigation now prints `Lanes:<n>/<on|off>@<dtd>`, so a missing
+  lane row is distinguishable from a data / gate / layout problem. The turn-card lane gate no
+  longer rejects a row whose `distanceToDestination` differs from the BMW event; it draws whatever
+  lane row the maneuver carries, matching the HUD. CarPlay/AMAP providers can expose different dtd
+  semantics, and hiding a valid row was worse than drawing it.
+- **Fix**: the `auto` frameless speed overlay now requires a live CarPlay/AA map (`wazeOn` as well
+  as `fullview_dials`). With CarPlay disconnected the stock KOMBI4 speed digits are still visible,
+  so the overlay used to draw a second speed on top of them.
+- **Tests**: render a TPMS page, switch to OFF, assert the hidden right_widget canvas is fully
+  transparent, and assert the auto speed overlay hides without a live map and shows with one.
+
 ## 1.0.2
 
 - **Feature**: the top-center 5AU turn card now shows the current maneuver's 6-lane guidance

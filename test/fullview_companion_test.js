@@ -386,7 +386,9 @@ function testOverlayRendererFullviewMapHost() {
     unhost(target) { calls.unhosts.push(target); }
   }
 
-  const r = new OverlayRenderer({ ClusterRender: StubCR, allowPanel: true });
+  const wazeTmp = path.join(os.tmpdir(), 'waze-fullview-' + process.pid + '.json');
+  fs.writeFileSync(wazeTmp, JSON.stringify({ state: 'showing', target: 'map' }));
+  const r = new OverlayRenderer({ ClusterRender: StubCR, allowPanel: true, wazeStatusPath: wazeTmp });
   r.connect();
   const units = resolveUnits({ unitSystem: 'metric' }, {});
   const profile = { kind: 'ice', isPhev: false, isCold: false };
@@ -472,6 +474,7 @@ function testOverlayRendererFullviewMapHost() {
   assert.strictEqual(resolvedPartial.speedUnit, 'kmh');
   assert.strictEqual(resolvedPartial.distUnit, 'km');
   r.close();
+  fs.rmSync(wazeTmp, { force: true });
 }
 
 function testClusterWidgetPlateToggles() {

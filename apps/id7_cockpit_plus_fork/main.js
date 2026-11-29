@@ -528,9 +528,14 @@ mgu.run({
                 (typeof sum.turnDistMeters === 'number' ? (' | Turn:' + sum.turnDistMeters + 'm') : '') +
                 (hn.show && hn.show.src ? (' | Src:' + hn.show.src) : '') +
                 (hn.routeActive ? (' | ev=' + (hn.lastEventCount || 0) + '/' + (hn.lastEventRaw || 0) + (hn.lastEventKinds && hn.lastEventKinds.length ? '(' + hn.lastEventKinds.join(',') + ')' : '')) : '');
+            const laneRow = (hn.show && hn.show.lanes) || hn.lanes || null;
+            const laneN = (laneRow && Array.isArray(laneRow.lanes)) ? laneRow.lanes.length : 0;
+            const laneDtd = (laneRow && typeof laneRow.dtd === 'number' && isFinite(laneRow.dtd)) ? Math.round(laneRow.dtd) : null;
+            const laneState = 'Lanes:' + laneN + '/' + (sum.showTurnLanes ? 'on' : 'off') + (laneDtd !== null ? ('@' + laneDtd) : '');
             const navDetail = (hn.summary || 'No active route') +
                 cockpitNavNote +
                 (hn.hudSlots ? (' | DCSM: ' + hn.hudSlots) : '') +
+                ' | ' + laneState +
                 ' | Mode: ' + navModeLabel;
             setTwoRow(
                 'DIAG_NAV',
