@@ -185,7 +185,6 @@
   "Demo PHEV (530e)": "演示：插混行驶 (530e)",
   "Demo PHEV Charging": "演示：插混充电",
   "Demo ICE (B48 / B58)": "演示：燃油行驶 (B48 / B58)",
-
   "No Active Preview": "无模拟报警",
   "No Media Playing": "未播放媒体",
   "Press BC for Trip Info": "按 BC 键查看行程",
@@ -340,5 +339,6 @@
   "Move Down (+Y)": "↓ 向下移动 (+Y)",
   "Reset Selected Widget (0, 0)": "重置当前组件位置 (归零)",
   "Reset All Widget Positions": "重置全部组件位置",
-  "Step": "步长"
+  "Step": "步长",
+  "Turn card lane guidance (6 lanes)": "转向卡车道引导（6 车道）"
 }

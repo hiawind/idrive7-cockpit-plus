@@ -35,7 +35,7 @@ const DEFAULT_LAYOUT = {
         x: 760,
         y: 18,
         w: 400,
-        h: 96,
+        h: 150,
         autoTriggerDistanceMeters: 350,
         dismissDelaySeconds: 2.5,
     },

@@ -14,6 +14,10 @@ const COVER_SIDE = 176;
 const META_KEYS = { 3: 'TITLE', 5: 'ARTIST', 7: 'ALBUM', 9: 'ALBUM_ARTIST', 17: 'COVER_FILE', 32: 'PERFORMER', 40: 'EPISODE', 47: 'SERIES' };
 const ITEM_TYPES = { 0: 'UNDEFINED', 1: 'ARTIST', 2: 'ALBUM', 3: 'TITLE', ARTIST: 'ARTIST', ALBUM: 'ALBUM', TITLE: 'TITLE', UNDEFINED: 'UNDEFINED' };
 const PAGES = ['media', 'trip', 'tpms', 'off'];
+// G20/G30 left-stalk BC button: operationColumnStalks = 0x40 (64). Turn-signal positions (1/4) and
+// other stalk/wiper/high-beam positions are not the BC button and must never cycle the right widget.
+const BC_STALK_VALUE = 64;
+const BC_STALK_DEDUPE_MS = 500;
 const BOLD_OPTS = { font: 'bold' };
 
 function isObj(v) { return Boolean(v && typeof v === 'object' && !Array.isArray(v)); }
@@ -394,6 +398,7 @@ class MediaTracker {
         this.pageIndex = 0;
         this.bcClicks = 0;
         this.lastBcAt = 0;
+        this._lastStalkClickAt = 0;
         this.lastBcSource = '';
         this.onBcClick = typeof o.onBcClick === 'function' ? o.onBcClick : null;
         this._kombiSelBase = null;
@@ -668,9 +673,13 @@ class MediaTracker {
     triggerBcClick(reason, nowMs) {
         const now = typeof nowMs === 'number' ? nowMs : Date.now();
         const src = reason || 'bc';
+        // One physical BC press reaches both Light channels (isc / isc_complete) at slightly different times;
+        // 160 ms was too short and turned one press into two page steps. Keep a cross-channel stalk window.
+        if (src === 'stalk_bc' && this._lastStalkClickAt > 0 && now - this._lastStalkClickAt < BC_STALK_DEDUPE_MS) return false;
         const minGapMs = (this.lastBcSource && this.lastBcSource !== src) ? 420 : 160;
         if (this.lastBcAt > 0 && now - this.lastBcAt < minGapMs) return false;
         this.lastBcAt = now;
+        if (src === 'stalk_bc') this._lastStalkClickAt = now;
         this.bcClicks++;
         this.bcStep++;
         this.lastBcSource = src;
@@ -727,11 +736,19 @@ class MediaTracker {
             return false;
         }
         if (raw !== st.rest) {
+            // Only the BC button's own value (0x40) may start a click. A turn-signal / high-beam / wiper
+            // position is adopted as the new rest instead, so its return to 0 can never count as a BC press.
+            if (raw !== BC_STALK_VALUE) {
+                st.rest = raw;
+                st.downVal = null;
+                this._stalkRest = raw;
+                return false;
+            }
             if (st.downVal === null) {
                 st.downVal = raw;
                 st.downAt = now;
             } else if (now - st.downAt > 1500) {
-                // Sustained new stalk position (e.g. steady high-beam lever), adopt as new rest
+                // Sustained BC press: adopt the held value as rest (release then cannot double-count).
                 st.rest = raw;
                 st.downVal = null;
                 this._stalkRest = raw;

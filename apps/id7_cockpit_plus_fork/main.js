@@ -336,7 +336,7 @@ mgu.run({
         }
 
         const POS_TARGETS = {
-            turn_card:     { label: 'Top-center iOS turn card', xKey: 'turnCardNudgeX',     yKey: 'turnCardNudgeY',     minX: -520, maxX: 520, minY: -18,  maxY: 500 },
+            turn_card:     { label: 'Top-center iOS turn card', xKey: 'turnCardNudgeX',     yKey: 'turnCardNudgeY',     minX: -520, maxX: 520, minY: -18,  maxY: 474 },
             eta_pill:      { label: 'Bottom ETA capsule',     xKey: 'etaPillNudgeX',      yKey: 'etaPillNudgeY',      minX: -520, maxX: 520, minY: -560, maxY: 60  },
             speed_overlay: { label: 'Digital speed overlay',  xKey: 'speedOverlayNudgeX', yKey: 'speedOverlayNudgeY', minX: -300, maxX: 960, minY: -300, maxY: 220 },
             cluster_all:   { label: 'Cluster outer readouts', xKey: 'clusterNudgeX',      yKey: 'clusterNudgeY',      minX: -12,  maxX: 12,  minY: -12,  maxY: 12  },

@@ -1629,9 +1629,9 @@ function inBox(x, y, box) {
         assert.strictEqual(r.lastSummary.rightWidgetPage, 'trip');
         assert.strictEqual(r.layers.right_widget.visible, true);
 
-        // Cycle 2: Left-stalk momentary button pulse (operationColumnStalks 0 -> 4 -> 0) -> flips 'trip' -> 'off' (when widgetTpms not enabled)
+        // Cycle 2: Left-stalk BC pulse (operationColumnStalks 0 -> 64 -> 0) -> flips 'trip' -> 'off' (when widgetTpms not enabled)
         mt.feedStalk({ operationColumnStalks: 0 }, 13000); // baseline rest
-        mt.feedStalk({ operationColumnStalks: 4 }, 13100); // press
+        mt.feedStalk({ operationColumnStalks: 64 }, 13100); // BC press (0x40)
         assert.strictEqual(mt.feedStalk({ operationColumnStalks: 0 }, 13220), true); // release
         mSnap = mt.snapshot(13220, false);
         assert.strictEqual(mSnap.page, 'tpms');
@@ -1676,7 +1676,7 @@ function inBox(x, y, box) {
         const mtCh = new MediaTracker({ onBcClick: () => { bcCbCount++; } });
         mtCh.feedStalk({ operationColumnStalks: 0 }, 1000, 'isc');
         mtCh.feedStalk({ operationColumnStalks: 16 }, 1005, 'isc_complete'); // different baseline on complete channel!
-        mtCh.feedStalk({ operationColumnStalks: 4 }, 1100, 'isc');
+        mtCh.feedStalk({ operationColumnStalks: 64 }, 1100, 'isc');
         mtCh.feedStalk({ operationColumnStalks: 0 }, 1105, 'isc'); // 5ms quick tap must still trigger!
         assert.strictEqual(mtCh.bcClicks, 1, 'isolated stalk channel must trigger even on fast 5ms pulse');
         assert.strictEqual(bcCbCount, 1, 'onBcClick listener must fire immediately on BC click');
@@ -1688,6 +1688,23 @@ function inBox(x, y, box) {
         assert.strictEqual(mtCh.feedKombiSelection({ statusActivationInstrumentPackContent: 3, statusActivationInstrumentPackBC: 3 }, 1820), true);
         assert.strictEqual(bcCbCount, 2);
         mtCh.stop();
+
+        // Cycle 6: Turn-signal positions (1/4) never count; a BC press (64) seen on both Light channels counts once.
+        const mtSig = new MediaTracker();
+        mtSig.feedStalk({ operationColumnStalks: 0 }, 1000, 'isc');
+        assert.strictEqual(mtSig.feedStalk({ operationColumnStalks: 1 }, 1050, 'isc'), false);
+        assert.strictEqual(mtSig.feedStalk({ operationColumnStalks: 0 }, 1100, 'isc'), false);
+        assert.strictEqual(mtSig.feedStalk({ operationColumnStalks: 4 }, 1150, 'isc'), false);
+        assert.strictEqual(mtSig.feedStalk({ operationColumnStalks: 0 }, 1200, 'isc'), false);
+        assert.strictEqual(mtSig.bcClicks, 0, 'turn-signal 1/4 pulses must never cycle the right widget');
+        mtSig.feedStalk({ operationColumnStalks: 16 }, 2000, 'isc_complete');
+        mtSig.feedStalk({ operationColumnStalks: 64 }, 2100, 'isc');
+        assert.strictEqual(mtSig.feedStalk({ operationColumnStalks: 0 }, 2110, 'isc'), true);
+        mtSig.feedStalk({ operationColumnStalks: 64 }, 2130, 'isc_complete');
+        assert.strictEqual(mtSig.feedStalk({ operationColumnStalks: 16 }, 2140, 'isc_complete'), false,
+            'the same physical BC press on the second Light channel must be deduped');
+        assert.strictEqual(mtSig.bcClicks, 1, 'one physical BC press must count once across both Light channels');
+        mtSig.stop();
 
         mt.stop();
     });
@@ -1817,7 +1834,7 @@ function inBox(x, y, box) {
         const mtCh = new MediaTracker({ onBcClick: () => { bcCbCount++; } });
         mtCh.feedStalk({ operationColumnStalks: 0 }, 1000, 'isc');
         mtCh.feedStalk({ operationColumnStalks: 16 }, 1005, 'isc_complete'); // different baseline on complete channel!
-        mtCh.feedStalk({ operationColumnStalks: 4 }, 1100, 'isc');
+        mtCh.feedStalk({ operationColumnStalks: 64 }, 1100, 'isc');
         mtCh.feedStalk({ operationColumnStalks: 0 }, 1105, 'isc'); // 5ms quick tap must still trigger!
         assert.strictEqual(mtCh.bcClicks, 1, 'isolated stalk channel must trigger even on fast 5ms pulse');
         assert.strictEqual(bcCbCount, 1, 'onBcClick listener must fire immediately on BC click');
@@ -3213,7 +3230,7 @@ function inBox(x, y, box) {
         assert.strictEqual(tc.rect.x, 760);
         assert.strictEqual(tc.rect.y, 18);
         assert.strictEqual(tc.rect.w, 400);
-        assert.strictEqual(tc.rect.h, 96);
+        assert.strictEqual(tc.rect.h, 150);
         assert(tc.rect.x > 722 && (tc.rect.x + tc.rect.w) < 1198, '5AU turn card must sit cleanly between left ring (<=722) and right redline (>=1198)');
         assert(tc.rect.x + tc.rect.w + 80 <= rw.rect.x, 'turn card must leave >=80px gap left of right_widget (x=1244)');
         assert(countOpaque(tc.cv) > 300, 'turn card must draw vector arrow + distance + CJK street name');
@@ -3226,6 +3243,20 @@ function inBox(x, y, box) {
             }
         }
         assert(brightTextPx > 120, 'turn card must render bright distance digits (not "--"), got px=' + brightTextPx);
+
+        // 3b. The 150px card draws the maneuver's 6-lane row inside its lower band; the setting hides it.
+        assert.strictEqual(r.lastSummary.showTurnLanes, true, 'lane row must be shown for a maneuver with lanes');
+        let lanePx = 0;
+        for (let py = 100; py < 145; py++) {
+            for (let px = 10; px < 390; px++) {
+                const o = (py * tc.cv.w + px) * 4;
+                if (tc.cv.d[o + 3] > 180 && (tc.cv.d[o] > 120 || tc.cv.d[o + 1] > 120)) lanePx++;
+            }
+        }
+        assert(lanePx > 80, 'turn card must draw lane arrows inside the lower band, got px=' + lanePx);
+        r.render(model, Object.assign({}, settings, { turnCardLanes: false }), 2060);
+        assert.strictEqual(r.lastSummary.showTurnLanes, false, 'turnCardLanes=false must hide the lane row');
+        r.render(model, settings, 2070);
 
         // 4. Hysteresis (2.5s hold) and clean hide on route cancel (never stuck on '--:--'!)
         nt.feedField('guidance', 'nextIntersection', { distance: { distance: '520', unit: 'METER' } }, 2400);

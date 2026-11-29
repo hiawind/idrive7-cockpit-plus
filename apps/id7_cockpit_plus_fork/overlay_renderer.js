@@ -35,7 +35,7 @@ const {
 } = require('./units');
 const {
     NW: HUD_NAV_W, NH: HUD_NAV_H, ROAD_W: HUD_ROAD_W, ROAD_H: HUD_ROAD_H,
-    drawHudNav, drawHudRoadBanner, drawExitBadge, measureExitBadge, hudNavKey, hudRoadKey,
+    drawHudNav, drawHudRoadBanner, drawExitBadge, measureExitBadge, hudNavKey, hudRoadKey, drawLaneRow,
 } = require('./hud_nav_renderer');
 const { drawArrow } = require('./redline_hud_nav');
 const { metres } = require('./redline_nav');
@@ -119,7 +119,7 @@ const RIGHT_WIDGET_BASE = { x: 1244, y: 88, w: 536, h: 520 };
 // Frameless speedometer digits centered on G20 dial readout
 const SPEED_BASE = { x: 372, y: 328, w: 220, h: 90 };
 // Top-center 5AU camera pocket iOS turn card (stock OEM KOMBI4 already renders bottom lane bar)
-const TURN_CARD_BASE = { x: 760, y: 18, w: 400, h: 96 };
+const TURN_CARD_BASE = { x: 760, y: 18, w: 400, h: 150 };
 // Bottom-center iOS arrival ETA capsule (lifted +20px to clear parked 'Total ... km' odometer row)
 const ETA_PILL_BASE = { x: 760, y: 628, w: 400, h: 46 };
 
@@ -143,6 +143,10 @@ const PANEL_ALL_LAYERS = [
     'hv_soc_gauge', 'right_widget', 'speed', 'guidance_turn_card', 'eta_pill',
 ];
 const MAP_LAYER_NAMES = ['map_speed', 'map_left', 'map_right'];
+
+const LANE_COL = [242, 245, 250, 255];
+const LANE_DIM = [86, 112, 145, 235];
+const LANE_ACCENT = [56, 199, 255, 255];
 
 const COL = {
     clear: [0, 0, 0, 0],
@@ -589,6 +593,21 @@ function formatLeadHeadwayParts(lead, units, mode) {
         }
     }
     return { primaryStr, primaryCol, secDistStr, deltaStr, deltaCol, distStr };
+}
+
+/**
+ * Lane rows the cluster turn card may draw: only when the row belongs to the same maneuver.
+ * `dtd` is distanceToDestination (never the turn distance); nextIntersection rows without a
+ * matching destination distance are rejected, because their lanes can belong to another segment.
+ */
+function resolveTurnCardLanes(guide) {
+    if (!guide || !guide.lanes || !Array.isArray(guide.lanes.lanes) || !guide.lanes.lanes.length) return null;
+    const gd = (typeof guide.dtd === 'number' && isFinite(guide.dtd)) ? guide.dtd : null;
+    const ld = (typeof guide.lanes.dtd === 'number' && isFinite(guide.lanes.dtd)) ? guide.lanes.dtd : null;
+    const both = gd !== null && ld !== null;
+    if (both && Math.abs(gd - ld) > 350) return null;
+    if (guide.src === 'next_int' && !both) return null;
+    return guide.lanes;
 }
 
 class OverlayRenderer {
@@ -1244,6 +1263,7 @@ class OverlayRenderer {
 
         const showClusterSpeed = Boolean(panelAllowed && clusterSpeedEnabled);
         const showClusterTurnCard = Boolean(panelAllowed && clusterTurnCardEnabled && turnCardGuide);
+        const showTurnLanes = Boolean(showClusterTurnCard && s.turnCardLanes !== false && resolveTurnCardLanes(turnCardGuide));
         const clusterEtaObj = (routeOn && hn && hn.eta && (hn.eta.text || typeof hn.eta.remainMeters === 'number')) ? hn.eta : null;
         const showClusterEtaPill = Boolean(panelAllowed && clusterEtaEnabled && clusterEtaObj);
 
@@ -1254,7 +1274,7 @@ class OverlayRenderer {
             iceChargeActive, iceChargeKw, iceChargeLit,
             panelAllowed, showHud, showOwnHudNav, showHudRoad, showHudHeadway, hudHeadwayMode,
             showHvSocGauge, showCabinTemp,
-            showClusterSpeed, showClusterTurnCard, showClusterEtaPill, turnDistMeters,
+            showClusterSpeed, showClusterTurnCard, showTurnLanes, showClusterEtaPill, turnDistMeters,
             hostModeActive: this.hostModeActive,
             userMapMode: this.userMapMode,
             isNativeMapMode,
@@ -1319,17 +1339,22 @@ class OverlayRenderer {
                 this._setVisible('speed', false);
             }
 
-            // 1a3. Top-Center 5AU Pocket iOS Turn Card (760..1160, 18..114 by default; wide free X/Y range above GEAR_WIN)
+            // 1a3. Top-Center 5AU Pocket iOS Turn Card (760..1160, 18..168 by default; lane row inside the card)
             if (showClusterTurnCard) {
+                const tcLanesOn = s.turnCardLanes !== false;
                 const tcNx = clamp(Number(s.turnCardNudgeX) || 0, -520, 520);
-                const tcNy = clamp(Number(s.turnCardNudgeY) || 0, -18, 500);
+                const tcNy = clamp(Number(s.turnCardNudgeY) || 0, -18, 474);
                 const tcRect = resolveWidgetRect(layoutState, 'guidance_turn_card', TURN_CARD_BASE, cx + tcNx, cy + tcNy, {
-                    minX: 240, maxX: 1720 - TURN_CARD_BASE.w, minY: 0, maxY: 520,
+                    minX: 240, maxX: 1720 - TURN_CARD_BASE.w, minY: 0, maxY: 628 - TURN_CARD_BASE.h - 4,
                 });
+                // The card is always 150px tall now, even with an older 96px layout override: the
+                // cluster-render image layer cannot be resized after creation, and the lane row needs the room.
+                if (tcRect.h < TURN_CARD_BASE.h) tcRect.h = TURN_CARD_BASE.h;
                 const lTc = this._ensureOrLocal('guidance_turn_card', Object.assign({ target: 'panel', visible: true, z: 15 }, tcRect));
-                const tk = hudNavKey(turnCardGuide) + '|' + turnCardPlate + '|' + tcRect.w + 'x' + tcRect.h;
+                const tk = hudNavKey(turnCardGuide) + '|' + turnCardPlate + '|' + tcRect.w + 'x' + tcRect.h + '|' + (tcLanesOn ? 'L' : '0') +
+                    '|' + (turnCardGuide && turnCardGuide.dtd !== undefined && turnCardGuide.dtd !== null ? turnCardGuide.dtd : '');
                 if (tk !== lTc._renderedKey || (this.cr && !lTc.prevBuf)) {
-                    this._paintClusterTurnCard(lTc.cv, turnCardGuide, units, turnCardPlate === 'glass');
+                    this._paintClusterTurnCard(lTc.cv, turnCardGuide, units, turnCardPlate === 'glass', tcLanesOn);
                     lTc._renderedKey = tk;
                 }
                 this._setVisible('guidance_turn_card', true);
@@ -2570,7 +2595,7 @@ class OverlayRenderer {
         }
     }
 
-    _paintClusterTurnCard(cv, guide, units, showPlate) {
+    _paintClusterTurnCard(cv, guide, units, showPlate, showLanes) {
         cv.clear(COL.clear);
         if (!guide) return false;
 
@@ -2580,9 +2605,11 @@ class OverlayRenderer {
         }
         const drawTxt = plateOn ? drawTextClean : drawTextOutline;
 
+        const lanes = showLanes ? resolveTurnCardLanes(guide) : null;
+        const tall = Boolean(lanes);
         const arrowCx = Math.min(54, Math.round(cv.w * 0.14));
-        const arrowCy = Math.round(cv.h / 2);
-        const arrowScale = Math.min(0.98, Math.max(0.65, (cv.h - 14) / 96));
+        const arrowCy = tall ? 44 : Math.round(cv.h / 2);
+        const arrowScale = tall ? 0.9 : Math.min(1.08, Math.max(0.65, (cv.h - 14) / 96));
         drawArrow(cv, guide, arrowCx, arrowCy, arrowScale, [244, 248, 255, 255], [108, 126, 150, 225]);
 
         const rx = Math.min(104, Math.round(cv.w * 0.27));
@@ -2591,7 +2618,7 @@ class OverlayRenderer {
         let badgeReserve = 0;
         if (badge) {
             const bw = measureExitBadge(cv, badge, 16);
-            drawExitBadge(cv, badge, rightEdge - bw, 14, 26, 16);
+            drawExitBadge(cv, badge, rightEdge - bw, tall ? 10 : 14, 26, 16);
             badgeReserve = bw + 10;
         }
 
@@ -2599,8 +2626,8 @@ class OverlayRenderer {
         const unitStr = guide.unit ? String(guide.unit) : '';
         const unitReserve = unitStr ? (cv.textWidth(unitStr, 20, { font: 'bold' }) + 8) : 0;
         const maxDistW = Math.max(40, rightEdge - rx - badgeReserve - unitReserve);
-        const dFit = fitTextLine(cv, distStr, maxDistW, [36, 30, 26, 22], 'bold');
-        const distY = Math.round(cv.h * 0.46);
+        const dFit = fitTextLine(cv, distStr, maxDistW, tall ? [34, 30, 26, 22] : [36, 30, 26, 22], 'bold');
+        const distY = tall ? 48 : Math.round(cv.h * 0.46);
         const dw = drawTxt(cv, dFit.text, rx, distY, dFit.size, COL.white, { font: 'bold', align: 'left' });
         if (unitStr) {
             drawTxt(cv, unitStr, rx + dw + 6, distY - 2, 20, '#7dc4ff', { font: 'bold', align: 'left' });
@@ -2610,8 +2637,19 @@ class OverlayRenderer {
             ? tr('Destination')
             : ((guide.kind === 'turn' && guide.dir === 'STRAIGHT_ON') ? tr('Continue straight') : tr('Ahead'));
         const roadRaw = (guide.road && String(guide.road).trim()) ? String(guide.road).trim() : fallbackRoad;
-        const rFit = fitTextLine(cv, roadRaw, Math.max(60, rightEdge - rx), [22, 19, 17, 15], 'bold');
-        drawTxt(cv, rFit.text, rx, Math.round(cv.h * 0.80), rFit.size, '#dbe7f5', { font: 'bold', align: 'left' });
+        const rFit = fitTextLine(cv, roadRaw, Math.max(60, rightEdge - rx), tall ? [20, 18, 16, 14] : [22, 19, 17, 15], 'bold');
+        drawTxt(cv, rFit.text, rx, tall ? 82 : Math.round(cv.h * 0.80), rFit.size, '#dbe7f5', { font: 'bold', align: 'left' });
+
+        if (tall) {
+            cv.fillRect(14, 96, cv.w - 28, 1, COL.divider);
+            drawLaneRow(cv, lanes, Math.round(cv.w / 2), 120, LANE_COL, LANE_DIM, LANE_ACCENT, {
+                maxW: cv.w - 28,
+                cellMaxW: 40,
+                h: 36,
+                alpha: 1,
+                underlineAlpha: 1,
+            });
+        }
         return true;
     }
 
