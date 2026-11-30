@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.0
+
+- **Port upstream v0.9.21**: merged `Hyperionism/idrive7-cockpit-plus` v0.9.21 (2026-11-29) into
+  the fork. BC detection now uses the hardware `0x40` bit (turn signals, flash-to-pass, steady high
+  beam, HBA and long-press trip reset are excluded), Kombi selection prefers c2, both Light channels
+  dedupe at 650 ms, and `media.everActive` plus the 5 s HMI/cover hold keep the media page from
+  jumping when CarPlay briefly drops metadata.
+- **Port upstream FullView/UI**: cluster-render 2.9.8 alpha-feather shader labels, native `0x100`
+  center map, GPU speedometer with font/size/offset settings, scalable/alignable turn card with
+  plate styles, BEV/PHEV/ICE anti-blackbox handling, zh-TW and the new upstream settings.
+- **Fork-only behaviour kept**: 400x150 turn card with six-lane row (`turnCardLanes`), the
+  `Lanes:n/on|off@dtd` DIAG line, the `wazeOn` guard for the auto frameless speed overlay, and the
+  OFF-page transparent-frame upload that prevents stale TPMS flashing on OFF -> Media.
+- **Tests**: 34 core + 9 companion tests pass; the lane test checks the 150 px card and lane pixels,
+  and the fork regression test covers OFF clearing and no-map auto-speed hiding.
+
 ## 1.0.3
 
 - **Fix**: the right-wing widget's OFF page now clears and uploads a transparent frame before hiding
