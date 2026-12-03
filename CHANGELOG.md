@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.3
+
+- **Fix**: `DIAG_NAV` now starts with `Lanes:<n>/<on|off>@<dtd>` instead of appending it after the
+  summary and DCSM slots. On a 960px display the row is single-line and clipped; the lane field was
+  off-screen, which made the lane race impossible to diagnose even though the row was present.
+- **Tests**: assert `DIAG_NAV.Text2ndRow` begins with `Lanes:` in the hu-stub DIAG screen. 35 core +
+  9 companion tests pass.
+
 ## 1.1.2
 
 - **Fix**: turn-change lane clearing now uses a content-change timestamp (`lanesChangedAt`) instead

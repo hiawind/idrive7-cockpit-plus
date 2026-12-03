@@ -554,10 +554,12 @@ mgu.run({
             const laneN = (laneRow && Array.isArray(laneRow.lanes)) ? laneRow.lanes.length : 0;
             const laneDtd = (laneRow && typeof laneRow.dtd === 'number' && isFinite(laneRow.dtd)) ? Math.round(laneRow.dtd) : null;
             const laneState = 'Lanes:' + laneN + '/' + (sum.showTurnLanes ? 'on' : 'off') + (laneDtd !== null ? ('@' + laneDtd) : '');
-            const navDetail = (hn.summary || 'No active route') +
+            // Put the lane state first: this row is single-line and clipped on a 960px display.
+            // At the end it was invisible, which made the lane fields impossible to diagnose.
+            const navDetail = laneState +
+                ' | ' + (hn.summary || 'No active route') +
                 cockpitNavNote +
                 (hn.hudSlots ? (' | DCSM: ' + hn.hudSlots) : '') +
-                ' | ' + laneState +
                 ' | Mode: ' + navModeLabel;
             setTwoRow(
                 'DIAG_NAV',

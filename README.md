@@ -17,7 +17,7 @@
 **Cockpit+** 是一套完全开源、只读 UDS 采集的 BMW iDrive 7 座舱增强套件。在车机 **MGU Store** 中添加单一开源软件源 `hiawind/idrive7-cockpit-plus`，即可一站式安装 `1632px` FullView CarPlay / Android Auto 投屏组件与原生简体中文（`zh-CN`）/ 繁体中文（`zh-TW`）/ 英文界面。
 
 > [!NOTE]
-> 本仓库是 `hiawind/idrive7-cockpit-plus` fork，当前 fork 版本 `v1.1.2`，基线为上游 `Hyperionism/idrive7-cockpit-plus` **v0.9.21**；保留 fork 独有的转向卡车道行、CarPlay 断开车速保护和 OFF 旧帧清理。
+> 本仓库是 `hiawind/idrive7-cockpit-plus` fork，当前 fork 版本 `v1.1.3`，基线为上游 `Hyperionism/idrive7-cockpit-plus` **v0.9.21**；保留 fork 独有的转向卡车道行、CarPlay 断开车速保护和 OFF 旧帧清理。
 
 ### 核心功能一览
 
@@ -50,7 +50,7 @@
 | **`robertn_waze_cluster`** | 应用 | `0.6.17` | *Maps on cluster* 车机控制界面（适配识别 `1632x720` 全屏补丁状态） |
 | **`mgu-render`** | 工具 *（可选）* | `0.6.26` | OpenGL ES 2 GPU 渲染守护进程（源自 `robertnisipeanu/mgu-store`） |
 | **`cockpit-fullview-fork`** | 工具 | `1.0.0` | 自动可逆修复旧版 `cluster-render.local.conf` 槽位冲突并禁用重叠原生 C++ 浮窗 |
-| **`id7_cockpit_plus_fork`** | 应用 | `1.1.2` | **Cockpit+ 主程序**：透明度羽化全屏地图、原厂感中央小地图（保留自绘 BC）、GPU 极速车速与偏移校准、`0x40` 精准 BC 切换、自动车型与防黑框适配、简繁英三语与 HUD 增强 |
+| **`id7_cockpit_plus_fork`** | 应用 | `1.1.3` | **Cockpit+ 主程序**：透明度羽化全屏地图、原厂感中央小地图（保留自绘 BC）、GPU 极速车速与偏移校准、`0x40` 精准 BC 切换、自动车型与防黑框适配、简繁英三语与 HUD 增强 |
 
 ### 通过 MGU Store 安装（Releases 源）
 
@@ -120,7 +120,7 @@ npm run bench
 | **`robertn_waze_cluster`** | App | `0.6.17` | *Maps on Cluster* iDrive UI (recognizes `1632x720` FullView patching) |
 | **`mgu-render`** | Tool *(optional)* | `0.6.26` | 60 fps OpenGL ES 2 GPU renderer daemon (from `robertnisipeanu/mgu-store`) |
 | **`cockpit-fullview-fork`** | Tool | `1.0.0` | Reversibly repairs conflicting `cluster-render.local.conf` overrides and disables overlapping native C++ pods |
-| **`id7_cockpit_plus_fork`** | App | `1.1.2` | **Cockpit+**: alpha-feathered FullView, OEM-style `0x100` Center Small Map + BC cards, GPU speedometer + offset, `0x40` BC cycling, adaptive vehicle/anti-blackbox, `zh-CN`/`zh-TW`/`en`, HUD nav & Position Studio |
+| **`id7_cockpit_plus_fork`** | App | `1.1.3` | **Cockpit+**: alpha-feathered FullView, OEM-style `0x100` Center Small Map + BC cards, GPU speedometer + offset, `0x40` BC cycling, adaptive vehicle/anti-blackbox, `zh-CN`/`zh-TW`/`en`, HUD nav & Position Studio |
 
 ### Install via MGU Store (Releases Feed)
 

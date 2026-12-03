@@ -958,6 +958,8 @@ function inBox(x, y, box) {
             ['DIAG_RENDER', 'DIAG_NAV', 'DIAG_HEADWAY', 'DIAG_MEDIA', 'DIAG_CHARGING', 'DIAG_BRAKE_ECU', 'DIAG_POWERTRAIN', 'DIAG_BATTERY', 'DIAG_TEMPS', 'DIAG_CHASSIS', 'DIAG_UDS'].forEach((k) => {
                 assert(cellsUpdated[k] && cellsUpdated[k].Text2ndRow, 'DIAG must populate ' + k);
             });
+            assert(/^Lanes:/.test(cellsUpdated.DIAG_NAV.Text2ndRow),
+                'DIAG_NAV must lead with Lanes: so the lane state is visible before the clipped tail');
 
             // Trigger on-demand UDS read button & 30s brake+nav probe button
             const prevProbeLog = process.env.CLUSTER_METRICS_PROBE_LOG;
