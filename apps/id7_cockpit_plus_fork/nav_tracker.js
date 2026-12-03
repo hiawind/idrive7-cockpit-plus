@@ -534,6 +534,11 @@ class NavTracker {
         this.turnKey = '';
         this.lanesSeenForTurn = false;
         this.lanesSwitchedToMiniMap = false;
+        // When the current turn was last confirmed by any of the maneuver sources. Used on a
+        // turn change as the cutoff for lanes that belonged to the old turn: a new turn's lane
+        // row is often pushed a few hundred ms before the 1 s GuidanceEventList poll discovers
+        // the turn, so a fixed 200 ms lookback would delete it (v1.1.1 fix).
+        this.lastTurnConfirmedAt = -Infinity;
         this.lanesMiniMapSince = 0;
         this.routeActiveSince = 0;
         this.lastValidShowAt = -Infinity;
@@ -591,13 +596,18 @@ class NavTracker {
         if (!m) return;
         const k = this._keyOf(m);
         if (k !== this.turnKey) {
-            if (this.turnKey !== '' && this.lanesAt <= nowMs - 200) {
+            // Use the old turn's last confirmation, captured before this update. Comparing with
+            // nowMs-200 (the old code) deletes a new turn's lane row whenever the phone pushed it
+            // more than 200 ms before the 1 s GuidanceEventList poll discovered the turn.
+            const prevConfirmedAt = this.lastTurnConfirmedAt;
+            if (this.turnKey !== '' && this.lanesAt <= prevConfirmedAt) {
                 this.lanes = null;
             }
             this.turnKey = k;
             this.lanesSeenForTurn = Boolean(this.lanes);
             this.lanesSwitchedToMiniMap = false;
         }
+        this.lastTurnConfirmedAt = nowMs;
     }
 
     _reset(nowMs, keepBmwDart) {
@@ -615,6 +625,7 @@ class NavTracker {
         this.turnKey = '';
         this.lanesSeenForTurn = false;
         this.lanesSwitchedToMiniMap = false;
+        this.lastTurnConfirmedAt = -Infinity;
         this.lanesMiniMapSince = 0;
         this.hudRenderedMiniMap = false;
         this.hudRenderedReason = '';

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.1
+
+- **Fix**: new-turn lane rows are no longer deleted when they arrive more than 200 ms before the 1 s
+  `GuidanceEventList` poll discovers the turn. `nav_tracker` now clears lanes against the previous
+  turn's last confirmation time, matching Redline's `nav.js` logic, instead of a fixed 200 ms
+  lookback. This is the race that could show lanes at the first intersection and lose them at later
+  ones when the phone (notably AMAP) pushes a new lane row only once.
+- **Tests**: cover lane rows arriving 50/150/250/500/900 ms before the new turn; all must survive,
+  while a lane row from before the old turn's last confirmation is still cleared. 35 core + 9
+  companion tests pass.
+
 ## 1.1.0
 
 - **Port upstream v0.9.21**: merged `Hyperionism/idrive7-cockpit-plus` v0.9.21 (2026-11-29) into

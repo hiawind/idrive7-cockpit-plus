@@ -3949,6 +3949,43 @@ function inBox(x, y, box) {
         try { fs.unlinkSync(wazeTmp); } catch (e) { /* none */ }
     });
 
+    /* 1.1.1: new-turn lanes that arrive before the 1 s GuidanceEventList poll must survive. */
+    await test('Lane rows arriving before a new turn survive the GuidanceEventList poll', () => {
+        const mk = (dir, text) => ({ maneuver: { intersection: {
+            direction: dir,
+            formattedDistance: { distance: '300', unit: 'METER' },
+            description: { elements: [{ text }] },
+        } } });
+        const lane = (dtd) => ({ rows: [{
+            distanceToDestination: dtd,
+            lanes: [
+                { directionToFollow: 'STRAIGHT_ON', otherDirections: [], isHighlighted: true },
+                { directionToFollow: 'RIGHT', otherDirections: [], isHighlighted: false },
+            ],
+            laneMarkers: ['SOLID', 'DASHED', 'SOLID'],
+            recommendedCarPositionLaneIndex: 0,
+        }] });
+        for (const early of [50, 150, 250, 500, 900]) {
+            const nt = new NavTracker({ crStatusPath: '/nonexistent/cr', wazeStatusPath: '/nonexistent/woc' });
+            nt.feedField('carplay', 'projectedGuidanceActive', true, 0);
+            nt.feedField('phone', 'conclusiveDart', mk('LEFT', 'first'), 1000);
+            nt.feedField('phone', 'currentLaneGuiding', lane(300), 2000 - early);
+            nt.feedField('phone', 'conclusiveDart', mk('RIGHT', 'second'), 2000);
+            const snap = nt.snapshot(3000, 2001);
+            assert(snap.show && snap.show.lanes && snap.show.lanes.lanes.length === 2,
+                'new-turn lane row ' + early + ' ms early must survive, got ' + (snap.show && snap.show.lanes ? snap.show.lanes.lanes.length : 0));
+        }
+        // An old lane row that arrived before the old turn's last confirmation is still cleared.
+        const ntOld = new NavTracker({ crStatusPath: '/nonexistent/cr', wazeStatusPath: '/nonexistent/woc' });
+        ntOld.feedField('carplay', 'projectedGuidanceActive', true, 0);
+        ntOld.feedField('phone', 'conclusiveDart', mk('LEFT', 'first'), 1000);
+        ntOld.feedField('phone', 'currentLaneGuiding', lane(300), 1200);
+        ntOld.feedField('phone', 'conclusiveDart', mk('LEFT', 'first'), 1500);
+        ntOld.feedField('phone', 'conclusiveDart', mk('RIGHT', 'second'), 2000);
+        const snapOld = ntOld.snapshot(3000, 2001);
+        assert(!snapOld.show || !snapOld.show.lanes, 'old-turn lane row must not survive the turn change');
+    });
+
     console.log('\nAll ' + passed + ' tests passed.');
     process.exit(0);
 })().catch((err) => {

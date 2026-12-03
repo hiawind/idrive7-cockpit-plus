@@ -23,8 +23,8 @@ OFF 旧帧清理，以及 fork 的 app/tool id 与发布流程。
 | 目录 `apps/id7_cockpit_plus` → `apps/id7_cockpit_plus_fork` | 跟着 id 走 |
 | `tools/cockpit-fullview/component.json` 的 `sha256`：64 个 0 → 真实哈希 | 占位哈希会让按哈希校验的安装路径失效 |
 | 删除误入库的 `__pycache__/*.pyc` | `.gitignore` 早已忽略 `*.pyc`，这两个是历史误提交 |
-| 应用版本 `0.9.15` → `1.1.0` | 基线已合并上游 `v0.9.21`，fork 版本线从 `1.0.0` 起算 |
-| 测试里的 id / 路径同步更新 | 34 + 9 项全部通过 |
+| 应用版本 `0.9.15` → `1.1.1` | 基线已合并上游 `v0.9.21`，fork 版本线从 `1.0.0` 起算 |
+| 测试里的 id / 路径同步更新 | 35 + 9 项全部通过 |
 
 有意保留：`cluster-render` / `waze-on-cluster` 的 id 与版本号、上游 C++ 补丁逻辑、
 坐标标定与 UI 布局、`vendor/` 的第三方 kit 与许可证。
@@ -69,10 +69,10 @@ tool id（`cockpit-fullview-fork`）同理，但要同时改 `mgu-repo.json`、
 
 1. `git remote set-url origin git@github.com:<你>/idrive7-cockpit-plus.git`，推送分支。
 2. 打 tag 触发 release 工作流（记得把 `.github/workflows/release.yml` 的 tag 过滤改成新 id）：
-   `git tag <id>@1.1.0 && git push origin <id>@1.1.0`
+   `git tag <id>@1.1.1 && git push origin <id>@1.1.1`
 3. 工作流会 clone 上游、打补丁、跑 C++ 测试、Docker 打包，并上传
    `cluster-render@2.9.8.tgz`、`waze-on-cluster@2.9.4.tgz`、`cockpit-fullview-fork@1.0.0.tgz`、
-   `<id>@1.1.0.tgz`、`catalog.json`。资产名必须是 `<id>@<版本>.tgz`。
+   `<id>@1.1.1.tgz`、`catalog.json`。资产名必须是 `<id>@<版本>.tgz`。
 
 ## 装到车机
 
@@ -84,7 +84,7 @@ tool id（`cockpit-fullview-fork`）同理，但要同时改 `mgu-repo.json`、
 
 ## 发版前检查
 
-- [ ] `node test/run_tests.js` → 34 项全过
+- [ ] `node test/run_tests.js` → 35 项全过
 - [ ] `python3 .../build.py --app-root . --stub-sdk <id>` → 产出 `dist/<id>@<ver>.mgu`
 - [ ] `node test/fullview_companion_test.js` → 9 项全过
 - [ ] `npm run bench` 能打开九个页面并切换三种地图模式

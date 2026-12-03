@@ -1,6 +1,6 @@
 {
   "name": "idrive7-cockpit-plus",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Cockpit+ overlay suite for BMW iDrive 7 (MGU): upstream 0.9.21 base, calibrated KOMBI4 SDF FullView, symmetric Center Small Map, Pure Stock mode, debounced BC cycling, optional turn-card lane guidance, and bold HUD nav",
   "license": "GPL-3.0-only",
