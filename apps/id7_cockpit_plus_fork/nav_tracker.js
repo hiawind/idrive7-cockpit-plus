@@ -391,6 +391,20 @@ function laneRowSig(row) {
     return row.lanes.map((l) => (l.hi ? '*' : '') + (l.follows || [l.follow]).join('+') + '/' + (l.others || []).join('+') + '/' + l.info).join(',');
 }
 
+/**
+ * Content signature for the visible lane rows, deliberately excluding `dtd`/distance. The 3 s
+ * Guidance.currentLaneGuiding poll re-reads the same row with a new distance; that must refresh
+ * `lanesAt` (staleness) but not count as a new lane row (turn-change cutoff).
+ */
+function laneDataSig(lanes) {
+    if (!lanes) return '';
+    const rowSig = (r) => {
+        if (!r) return '';
+        return (r.uid !== null && r.uid !== undefined ? ('u' + r.uid + '|') : '') + laneRowSig(r);
+    };
+    return rowSig(lanes) + '||' + rowSig(lanes.next);
+}
+
 function isSameLaneRow(a, b, ignoreUid) {
     if (!a || !b) return false;
     if (!ignoreUid && a.uid !== null && b.uid !== null && a.uid === b.uid) return true;
@@ -530,6 +544,8 @@ class NavTracker {
         this.destAt = -Infinity;
         this.lanes = null;
         this.lanesAt = -Infinity;
+        this.lanesChangedAt = -Infinity;
+        this.lanesSig = '';
         this.lanePromo = null;
         this.turnKey = '';
         this.lanesSeenForTurn = false;
@@ -600,7 +616,9 @@ class NavTracker {
             // nowMs-200 (the old code) deletes a new turn's lane row whenever the phone pushed it
             // more than 200 ms before the 1 s GuidanceEventList poll discovered the turn.
             const prevConfirmedAt = this.lastTurnConfirmedAt;
-            if (this.turnKey !== '' && this.lanesAt <= prevConfirmedAt) {
+            // lanesChangedAt, not lanesAt: the 3 s Guidance poll refreshes lanesAt even when it
+            // re-reads the same old row; only a content change may belong to the new turn.
+            if (this.turnKey !== '' && this.lanesChangedAt <= prevConfirmedAt) {
                 this.lanes = null;
             }
             this.turnKey = k;
@@ -621,6 +639,8 @@ class NavTracker {
         this.dest = null;
         this.destAt = -Infinity;
         this.lanes = null;
+        this.lanesChangedAt = -Infinity;
+        this.lanesSig = '';
         this.lanePromo = null;
         this.turnKey = '';
         this.lanesSeenForTurn = false;
@@ -756,6 +776,11 @@ class NavTracker {
                         };
                     }
                 }
+                const nextSig = laneDataSig(decoded);
+                if (nextSig !== this.lanesSig) {
+                    this.lanesChangedAt = now;
+                    this.lanesSig = nextSig;
+                }
                 this.lanes = decoded;
                 this.lanesAt = now;
                 if (this.turnKey !== '') this.lanesSeenForTurn = true;
@@ -774,6 +799,8 @@ class NavTracker {
                 this.lanes = null;
                 this.lanePromo = null;
                 this.lanesAt = now;
+                this.lanesChangedAt = now;
+                this.lanesSig = '';
             }
         } else if (name === 'nextIntersection') {
             this.rawNextIntersection = v;

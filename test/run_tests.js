@@ -3951,11 +3951,16 @@ function inBox(x, y, box) {
 
     /* 1.1.1: new-turn lanes that arrive before the 1 s GuidanceEventList poll must survive. */
     await test('Lane rows arriving before a new turn survive the GuidanceEventList poll', () => {
-        const mk = (dir, text) => ({ maneuver: { intersection: {
-            direction: dir,
-            formattedDistance: { distance: '300', unit: 'METER' },
-            description: { elements: [{ text }] },
-        } } });
+        const ev = (dir, text, uid) => ({
+            GuidanceEventListError: 'NO_ERROR',
+            viewContent: [{ eventsInView: [{ intersection: {
+                uid,
+                distanceToDestination: 300,
+                direction: dir,
+                formattedDistance: { distance: '300', unit: 'METER' },
+                description: { elements: [{ text }] },
+            } }] }],
+        });
         const lane = (dtd) => ({ rows: [{
             distanceToDestination: dtd,
             lanes: [
@@ -3965,25 +3970,28 @@ function inBox(x, y, box) {
             laneMarkers: ['SOLID', 'DASHED', 'SOLID'],
             recommendedCarPositionLaneIndex: 0,
         }] });
+        // Real turn source: the 1 s GuidanceEventList reply, not the phone's conclusiveDart.
         for (const early of [50, 150, 250, 500, 900]) {
             const nt = new NavTracker({ crStatusPath: '/nonexistent/cr', wazeStatusPath: '/nonexistent/woc' });
             nt.feedField('carplay', 'projectedGuidanceActive', true, 0);
-            nt.feedField('phone', 'conclusiveDart', mk('LEFT', 'first'), 1000);
+            nt.feedEvents(ev('LEFT', 'first', '1'), 1000, 980);
             nt.feedField('phone', 'currentLaneGuiding', lane(300), 2000 - early);
-            nt.feedField('phone', 'conclusiveDart', mk('RIGHT', 'second'), 2000);
+            nt.feedEvents(ev('RIGHT', 'second', '2'), 2000, 1980);
             const snap = nt.snapshot(3000, 2001);
             assert(snap.show && snap.show.lanes && snap.show.lanes.lanes.length === 2,
                 'new-turn lane row ' + early + ' ms early must survive, got ' + (snap.show && snap.show.lanes ? snap.show.lanes.lanes.length : 0));
         }
-        // An old lane row that arrived before the old turn's last confirmation is still cleared.
+        // The 3 s Guidance poll re-reads the same old row and refreshes lanesAt; it must not make
+        // that old row look like new content at the next turn.
         const ntOld = new NavTracker({ crStatusPath: '/nonexistent/cr', wazeStatusPath: '/nonexistent/woc' });
         ntOld.feedField('carplay', 'projectedGuidanceActive', true, 0);
-        ntOld.feedField('phone', 'conclusiveDart', mk('LEFT', 'first'), 1000);
-        ntOld.feedField('phone', 'currentLaneGuiding', lane(300), 1200);
-        ntOld.feedField('phone', 'conclusiveDart', mk('LEFT', 'first'), 1500);
-        ntOld.feedField('phone', 'conclusiveDart', mk('RIGHT', 'second'), 2000);
+        ntOld.feedEvents(ev('LEFT', 'first', '1'), 1000, 980);
+        ntOld.feedField('guidance', 'currentLaneGuiding', lane(300), 1100);
+        ntOld.feedEvents(ev('LEFT', 'first', '1'), 1200, 1180);
+        ntOld.feedField('guidance', 'currentLaneGuiding', lane(280), 1900); // same row, new dtd from the poll
+        ntOld.feedEvents(ev('RIGHT', 'second', '2'), 2000, 1980);
         const snapOld = ntOld.snapshot(3000, 2001);
-        assert(!snapOld.show || !snapOld.show.lanes, 'old-turn lane row must not survive the turn change');
+        assert(!snapOld.show || !snapOld.show.lanes, 'old-turn lane row re-read by the poll must not survive the turn change');
     });
 
     console.log('\nAll ' + passed + ' tests passed.');

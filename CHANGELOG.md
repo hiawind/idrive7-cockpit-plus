@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.2
+
+- **Fix**: turn-change lane clearing now uses a content-change timestamp (`lanesChangedAt`) instead
+  of `lanesAt`. The 3 s `Guidance.currentLaneGuiding` poll refreshes `lanesAt` even when it re-reads
+  the same old lane row; 1.1.1 could therefore carry that old row across the next turn. The new
+  signature excludes `dtd`/distance, so a poll with only a new distance no longer counts as new
+  content, while a real lane/direction/uid change does.
+- **Tests**: drive the turn through the real 1 s `GuidanceEventList` reply path instead of the
+  phone's `conclusiveDart`; cover early lanes at 50/150/250/500/900 ms and a 3 s poll re-read of the
+  old row with a changed dtd. Old lanes clear; new lanes survive. 35 core + 9 companion tests pass.
+- **Docs**: do not claim the fork's 1.1.x lane fix is real-vehicle verified; only the upstream
+  v0.9.21 base is. Correct the fork baseline wording.
+
 ## 1.1.1
 
 - **Fix**: new-turn lane rows are no longer deleted when they arrive more than 200 ms before the 1 s
