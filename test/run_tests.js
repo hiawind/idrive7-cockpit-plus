@@ -3233,8 +3233,22 @@ function inBox(x, y, box) {
             }
         }
         assert(lanePx > 80, 'turn card must draw lane arrows inside the lower band, got px=' + lanePx);
+        const laneLayout = r.lastSummary.turnCardLayout;
+        assert(laneLayout && laneLayout.laneMode === true && laneLayout.boxW === 400,
+            'lane-mode card must keep the full 400px plate');
+        assert(laneLayout.arrowCx - 46 * laneLayout.arrowScale >= laneLayout.boxX + 8,
+            'lane-mode arrow must sit inside the left plate edge');
+        assert(laneLayout.textX - (laneLayout.arrowCx + 46 * laneLayout.arrowScale) >= 12,
+            'lane-mode text must leave >=12px after the arrow box');
         r.render(model, Object.assign({}, settings, { turnCardLanes: false }), 2060);
         assert.strictEqual(r.lastSummary.showTurnLanes, false, 'turnCardLanes=false must hide the lane row');
+        const plainLayout = r.lastSummary.turnCardLayout;
+        assert(plainLayout && plainLayout.laneMode === false && plainLayout.boxW >= 360,
+            'no-lane auto-fit plate must be at least 360px wide');
+        assert(plainLayout.arrowCx - 46 * plainLayout.arrowScale >= plainLayout.boxX + 8,
+            'no-lane left arrow must not leave the plate');
+        assert(plainLayout.textX - (plainLayout.arrowCx + 46 * plainLayout.arrowScale) >= 12,
+            'no-lane text must leave >=12px after the arrow box');
         r.render(model, settings, 2070);
 
         // 4. Hysteresis (2.5s hold) and clean hide on route cancel (never stuck on '--:--'!)

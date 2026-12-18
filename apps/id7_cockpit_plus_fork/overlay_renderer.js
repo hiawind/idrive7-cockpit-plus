@@ -3044,9 +3044,13 @@ class OverlayRenderer {
         const laneBand = laneMode ? Math.round(48 * sc) : 0;
         const topH = Math.max(40, cv.h - laneBand);
 
-        const padX = Math.max(10, Math.round(14 * sc));
-        const arrowSlotW = Math.round(52 * sc);
-        const innerGap = Math.max(6, Math.round(10 * sc));
+        // B layout: reserve the arrow's real 80-unit box inside a 96px slot, keep the plate at
+        // least 360px wide, and start the text after the slot + gap. The old 52px slot and
+        // 0.44-offset put the left arrow outside the auto-fit plate and against the text.
+        const padX = Math.max(14, Math.round(18 * sc));
+        const arrowSlotW = Math.round(96 * sc);
+        const innerGap = Math.max(12, Math.round(18 * sc));
+        const arrowScale = clamp(0.92 * sc, 0.68, 1.15);
 
         const badge = guide.exitBadge ? String(guide.exitBadge).trim() : '';
         const badgeFont = Math.max(12, Math.round(16 * sc));
@@ -3079,7 +3083,7 @@ class OverlayRenderer {
         const contentTextW = Math.max(topRowW, roadW);
 
         const boxW = laneMode ? cv.w : (alignMode === 'auto_fit'
-            ? clamp(padX * 2 + arrowSlotW + innerGap + contentTextW + 8, Math.min(cv.w, Math.round(190 * sc)), cv.w)
+            ? clamp(padX * 2 + arrowSlotW + innerGap + contentTextW + 8, Math.min(cv.w, Math.round(360 * sc)), cv.w)
             : cv.w);
         const boxX = Math.round((cv.w - boxW) / 2);
 
@@ -3090,13 +3094,17 @@ class OverlayRenderer {
             });
         }
 
-        const arrowCx = boxX + padX + Math.round(arrowSlotW * 0.44);
+        const arrowCx = boxX + padX + Math.round(arrowSlotW / 2);
         const arrowCy = Math.round(topH / 2);
-        const arrowScale = Math.min(1.25, Math.max(0.62, (topH - Math.round(14 * sc)) / 96));
         drawArrow(cv, guide, arrowCx, arrowCy, arrowScale, [244, 248, 255, 255], [108, 126, 150, 225]);
 
         const rxBase = boxX + padX + arrowSlotW + innerGap;
         const rightEdge = boxX + boxW - padX;
+        this._lastTurnCardLayout = {
+            boxX: boxX, boxW: boxW, padX: padX, arrowSlotW: arrowSlotW, innerGap: innerGap,
+            arrowCx: arrowCx, arrowScale: arrowScale, textX: rxBase, sc: sc, laneMode: laneMode,
+        };
+        if (this.lastSummary) this.lastSummary.turnCardLayout = this._lastTurnCardLayout;
         if (badge) {
             drawExitBadge(cv, badge, rightEdge - bw, Math.max(6, Math.round(14 * sc)), badgeH, badgeFont);
         }
@@ -3110,7 +3118,7 @@ class OverlayRenderer {
             const distBlockW = dwEst + unitReserve;
             const distStartX = clamp(
                 Math.round((rxBase + availEnd) / 2 - distBlockW / 2) + txtOff,
-                Math.max(4, boxX + 6),
+                Math.max(4, rxBase),
                 Math.max(4, availEnd - distBlockW)
             );
             const dw = drawTxt(cv, dFit.text, distStartX, distY, dFit.size, COL.white, { font: 'bold', align: 'left' });
@@ -3121,7 +3129,7 @@ class OverlayRenderer {
             const roadCx = clamp(zoneMid, Math.max(4, rxBase - 16) + halfRoad, Math.max(Math.max(4, rxBase - 16) + halfRoad, rightEdge - halfRoad));
             drawTxt(cv, rFit.text, roadCx, roadY, rFit.size, '#dbe7f5', { font: 'bold', align: 'center' });
         } else {
-            const rx = clamp(rxBase + txtOff, Math.max(4, boxX + arrowSlotW + 2), Math.max(Math.max(4, boxX + arrowSlotW + 2), rightEdge - 48));
+            const rx = clamp(rxBase + txtOff, rxBase, Math.max(rxBase, rightEdge - 48));
             const dw = drawTxt(cv, dFit.text, rx, distY, dFit.size, COL.white, { font: 'bold', align: 'left' });
             if (unitStr) {
                 drawTxt(cv, unitStr, rx + dw + unitGap, distY - Math.max(1, Math.round(2 * sc)), unitFont, '#7dc4ff', { font: 'bold', align: 'left' });

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.4
+
+- **Layout B**: the turn card now reserves a 96 px arrow slot (centered), keeps a 360 px minimum
+  auto-fit plate, starts text after a 18 px gap, and caps the arrow scale (0.92 x card scale) so a
+  left/U-turn arrow no longer leaves the plate or touches the distance text. Lane mode keeps the
+  full 400 px plate. No API/settings change.
+- **Tests**: assert the plate minimum width, left-arrow containment and >=12 px arrow/text gap in
+  both lane and no-lane modes. 35 core + 9 companion tests pass.
+
 ## 1.1.3
 
 - **Fix**: `DIAG_NAV` now starts with `Lanes:<n>/<on|off>@<dtd>` instead of appending it after the
