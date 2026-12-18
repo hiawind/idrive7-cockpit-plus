@@ -75,6 +75,11 @@ jobs:
           rm -rf /tmp/up && mkdir -p /tmp/up
           git clone -q https://github.com/robertnisipeanu/idrive-apps.git /tmp/up/idrive-apps
           git -C /tmp/up/idrive-apps checkout -q -B main "${{ steps.meta.outputs.idrive_sha }}"
+          # waze-on-cluster's rollback test enumerates every upstream release tag. Keep only tags
+          # at/below the pinned component version, so newer releases' host-only vsomeip tests are
+          # not pulled into this pinned build.
+          WOC_BASE=$(node -e "console.log(require('/tmp/up/idrive-apps/native/waze-on-cluster/component.json').version)")
+          echo "waze-on-cluster pinned base: $WOC_BASE"
 
           git clone -q https://github.com/robertnisipeanu/mgu-store.git /tmp/up/mgu-store
           git -C /tmp/up/mgu-store checkout -q -B main "${{ steps.meta.outputs.mgu_store_sha }}"
@@ -83,6 +88,16 @@ jobs:
 
           git -C /tmp/up/idrive-apps -c user.name="ci" -c user.email="ci@local" commit -q -am "Apply Cockpit+ FullView 1632x720 patch"
           git -C /tmp/up/mgu-store -c user.name="ci" -c user.email="ci@local" commit -q --allow-empty -am "Prepare mgu-render release"
+
+          # Keep the rollback test's tag list at the pinned baseline (see WOC_BASE above); newer
+          # tags need libvsomeip3.so.3 on the unit and are not part of this release.
+          git -C /tmp/up/idrive-apps tag -l 'waze-on-cluster@*' | sort -V | while read -r tag; do
+            ver="${tag#waze-on-cluster@}"
+            if [ "$(printf '%s\n%s\n' "$WOC_BASE" "$ver" | sort -V | tail -1)" != "$WOC_BASE" ]; then
+              git -C /tmp/up/idrive-apps tag -d "$tag" >/dev/null
+            fi
+          done
+          echo "waze-on-cluster test tags kept: $(git -C /tmp/up/idrive-apps tag -l 'waze-on-cluster@*' | sort -V | tail -1)"
 
           # Verify C++ & patch unit tests after applying FullView patches
           make -C /tmp/up/idrive-apps/native/cluster-render test
